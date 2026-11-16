@@ -9,9 +9,41 @@ Le cégep veut mettre en ligne une boutique de démonstration. L’équipe de d�
 - **Séance 27** · Mettre la boutique en service et démontrer la persistance d’une commande.
 - **Séance 28** · Configurer et observer le HPA, puis diagnostiquer un incident.
 
+## Préparation
+
+### Cloner le dépôt
+
+Dans le terminal de la VM où vous utilisez `kubectl`, clonez le dépôt avec le compte GitHub qui a accès au TP.
+
+```bash
+git clone https://github.com/420-5V6-Infrastructure-Virtuelle/tp3-k3s-etudiant.git
+```
+
+Placez-vous à la racine du projet.
+
+```bash
+cd tp3-k3s-etudiant
+```
+
+### Travailler dans VS Code
+
+**L’utilisation de VS Code est fortement recommandée pour ce TP.** Ouvrez le dossier complet du projet pour avoir les manifestes et le terminal dans la même fenêtre.
+
+```bash
+code .
+```
+
+Reprenez les extensions vues au Lab1.
+
+- **YAML (Red Hat)** · Repérez les problèmes d’indentation et de syntaxe. Utilisez l’autocomplétion et la validation YAML pendant que vous complétez les manifestes.
+- **Kubernetes (Microsoft)** · Utilisez l’autocomplétion des champs Kubernetes et l’explorateur pour retrouver vos Pods, Services et Ingress dans le namespace du TP. Vérifiez que l’explorateur et le terminal utilisent le même contexte Kubernetes.
+- **Remote – SSH** · Si VS Code est installé sur votre poste, ouvrez le dossier du TP sur la VM avec cette extension.
+
+Utilisez le **terminal intégré** pour lancer les commandes depuis la racine du projet et lire le résultat avant de poursuivre. [Installation et extensions VS Code du Lab1](https://420-5v6.org/02-kubernetes/exercices/lab01_installation_k3s/)
+
 ## Fichiers et environnement
 
-Téléchargez ou clonez les fichiers du dépôt, puis ouvrez un terminal à la racine du projet. Utilisez le namespace `tp3-boutique` sur le cluster K3s monté durant le cours. Vérifiez que vos workers sont prêts, que les métriques sont disponibles et que Traefik et la StorageClass `local-path` sont présents.
+Utilisez le namespace `tp3-boutique` sur le cluster K3s monté durant le cours. Vérifiez que vos workers sont prêts, que les métriques sont disponibles et que Traefik et la StorageClass `local-path` sont présents.
 
 Vous pouvez vous appuyer sur les labs précédents pour retrouver les commandes de validation, de déploiement et de diagnostic. **Appliquez un fichier à la fois** et vérifiez son résultat avant de passer au suivant.
 
