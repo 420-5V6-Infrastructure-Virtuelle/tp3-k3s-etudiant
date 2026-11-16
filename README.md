@@ -62,10 +62,10 @@ Le schéma montre le trajet général d’une requête. Dans votre schéma de re
 
 ```mermaid
 flowchart TD
-    A["Navigateur"] --> B["Traefik · Point d’entrée"]
-    B -->|Règle Ingress| C["Frontend · Présentation"]
-    C --> D["Backend · Traitement"]
-    D --> E["Base de données · Stockage"]
+    A["Navigateur"] --> B["Traefik"]
+    B -->|Règle Ingress| C["Frontend"]
+    C --> D["Backend"]
+    D --> E["Base de données"]
 ```
 
 | Tiers | Composant | Service Kubernetes | Port du Service | Rôle |
