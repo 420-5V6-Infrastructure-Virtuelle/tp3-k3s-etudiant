@@ -58,6 +58,16 @@ Vous pouvez vous appuyer sur les labs précédents pour retrouver les commandes 
 
 L’application est organisée en **trois tiers**. Chaque tiers a une responsabilité. Dans cette boutique, le backend comprend quatre services qui se partagent le traitement.
 
+Le schéma montre le trajet général d’une requête. Dans votre schéma de remise, indiquez les Services et les communications que vous aurez relevés pendant le déploiement.
+
+```mermaid
+flowchart TD
+    A["Navigateur"] --> B["Traefik · Point d’entrée"]
+    B -->|Règle Ingress| C["Frontend · Présentation"]
+    C --> D["Backend · Traitement"]
+    D --> E["Base de données · Stockage"]
+```
+
 | Tiers | Composant | Service Kubernetes | Port du Service | Rôle |
 |---|---|---|---:|---|
 | Présentation (**frontend**) | Interface Web | `ui` | 80 | Affiche la boutique dans le navigateur et appelle les services du backend. |
