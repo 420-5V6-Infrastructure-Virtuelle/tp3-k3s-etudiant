@@ -4,10 +4,7 @@
 
 Le cégep veut mettre en ligne une boutique de démonstration. L’équipe de développement fournit l’application et ses images. Votre mandat est de la déployer sur votre cluster K3s, de rendre ses commandes persistantes et de vérifier le comportement de l’interface sous charge. Avant de remettre votre travail, vous devrez aussi diagnostiquer et corriger un incident.
 
-**Le TP3 compte pour 20 % de la note finale et se déroule sur deux séances de trois heures.**
-
-- **Séance 27** · Mettre la boutique en service et démontrer la persistance d’une commande.
-- **Séance 28** · Configurer et observer le HPA, puis diagnostiquer un incident.
+**Le TP3 compte pour 20 % de la note finale. Vous disposez de deux séances de trois heures pour réaliser l’ensemble du travail.** Suivez les étapes dans l’ordre, à votre rythme.
 
 ## Préparation
 
@@ -85,7 +82,7 @@ Dans la configuration fournie, le catalogue, le panier et l’état de la caisse
 - **HPA** · Ajuste le nombre de réplicas du frontend selon la mesure CPU.
 - **k6** · Envoie les requêtes du test de charge et produit le rapport que vous utiliserez pour comparer vos essais.
 
-## Séance 27 · Mettre la boutique en service
+## Travail à réaliser
 
 ### 1. Compléter la configuration et le stockage
 
@@ -119,7 +116,7 @@ Complétez les fichiers, puis déployez le catalogue, le panier, les commandes e
 > - Dans `spec.template.spec.containers[].resources.requests.cpu`, quelle demande CPU allez-vous déclarer pour la première mesure ?
 > - Dans `spec.template.spec.containers[].resources.limits.cpu`, quel plafond CPU allez-vous fixer ?
 
-Complétez ensuite le CPU de l’interface dans `manifestes/ui.yaml`. Pour le premier déploiement, choisissez une **request de 100m à 250m** et une **limit de 300m à 500m**. Gardez les valeurs de mémoire fournies. Vous reviendrez sur votre choix à la séance 28. Appliquez `ui.yaml` et vérifiez qu’un Pod d’interface est prêt.
+Complétez ensuite le CPU de l’interface dans `manifestes/ui.yaml`. Pour le premier déploiement, choisissez une **request de 100m à 250m** et une **limit de 300m à 500m**. Gardez les valeurs de mémoire fournies. Vous reviendrez sur votre choix à l’étape 4. Appliquez `ui.yaml` et vérifiez qu’un Pod d’interface est prêt.
 
 ### 2. Écrire l’Ingress
 
@@ -145,8 +142,6 @@ Vous devez prouver que **la commande passée à l’étape 2** est encore dispon
 
 **À noter dans OneNote.** Présentez un tableau « Avant / Après » avec le nom et l’UID du Pod, le nom du PVC, le nom du PV et l’Order ID. Joignez les commandes et les extraits de sortie qui établissent vos résultats. Expliquez le rôle du StatefulSet et du PVC dans ce que vous avez observé.
 
-## Séance 28 · Observer la charge et dépanner
-
 ### 4. Mesurer l’interface et écrire le HPA
 
 Le scénario fourni sollicite le CPU de l’interface en passant par le Service `ui`. Il est indépendant du parcours d’achat. Réutilisez les fichiers de `charge/` pour les deux essais et gardez le même scénario.
@@ -160,7 +155,7 @@ Le scénario fourni sollicite le CPU de l’interface en passant par le Service 
 > - Dans `spec.template.spec.containers[].env`, quels réglages devrez-vous garder identiques dans les deux essais ?
 
 1. **Essai de référence.** Avec un seul Pod d’interface prêt, notez son CPU au repos. Créez dans le namespace le ConfigMap que le Job attend, à partir de `charge/test.js`, puis appliquez le Job fourni. Relevez le CPU pendant l’essai et conservez le rapport k6.
-2. **Choix des ressources.** Utilisez vos mesures pour confirmer ou ajuster les valeurs CPU dans `manifestes/ui.yaml`, dans les limites données à la séance 27. Expliquez votre choix et précisez si vous avez changé les valeurs entre les essais. Si vous modifiez le Deployment, attendez qu’un Pod soit prêt avant d’ajouter le HPA.
+2. **Choix des ressources.** Utilisez vos mesures pour confirmer ou ajuster les valeurs CPU dans `manifestes/ui.yaml`, dans les bornes indiquées à l’étape 1. Expliquez votre choix et précisez si vous avez changé les valeurs entre les essais. Si vous modifiez le Deployment, attendez qu’un Pod soit prêt avant d’ajouter le HPA.
 3. **HPA à écrire.** Créez `charge/hpa.yaml` pour le Deployment `ui`. Il doit maintenir **de 1 à 3 réplicas** et viser une utilisation moyenne de **50 % de la request CPU**. Validez et appliquez votre manifeste.
 4. **Essai avec HPA.** Supprimez le Job de référence une fois ses journaux sauvegardés. Démarrez le suivi du HPA **avant** de recréer le Job. Attendez une mesure CPU au repos, puis lancez le même scénario. Observez `TARGETS`, l’évolution des réplicas et le nombre de Pods réellement prêts. Conservez le second rapport.
 
