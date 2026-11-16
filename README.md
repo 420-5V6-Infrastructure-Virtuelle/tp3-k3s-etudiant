@@ -54,16 +54,26 @@ Vous pouvez vous appuyer sur les labs précédents pour retrouver les commandes 
 | `manifestes/ingress.yaml` et `charge/hpa.yaml` | Écrire les deux manifestes. |
 | `charge/test.js` et `charge/job.yaml` | Utiliser le même scénario dans les deux essais. |
 
-Le catalogue, le panier et l’état de la caisse fonctionnent en mémoire. **Les commandes enregistrées par le service `orders` doivent être conservées dans PostgreSQL.**
+## Architecture de la boutique
 
-| Composant | Service | Port du Service | Rôle |
-|---|---|---:|---|
-| Interface Web | `ui` | 80 | Affiche la boutique. |
-| Catalogue | `catalog` | 80 | Fournit les articles. |
-| Panier | `carts` | 80 | Gère les articles ajoutés au panier. |
-| Caisse | `checkout` | 80 | Prépare l’achat et demande l’enregistrement de la commande. |
-| Commandes | `orders` | 80 | Enregistre et lit les commandes. |
-| Base de données | `orders-postgresql` | 5432 | Conserve les commandes sur disque. |
+L’application est organisée en **trois tiers**. Chaque tiers a une responsabilité. Dans cette boutique, le backend comprend quatre services qui se partagent le traitement.
+
+| Tiers | Composant | Service Kubernetes | Port du Service | Rôle |
+|---|---|---|---:|---|
+| Présentation (**frontend**) | Interface Web | `ui` | 80 | Affiche la boutique dans le navigateur et appelle les services du backend. |
+| Traitement (**backend**) | Catalogue | `catalog` | 80 | Fournit la liste et les détails des articles. |
+| Traitement (**backend**) | Panier | `carts` | 80 | Gère les articles ajoutés au panier. |
+| Traitement (**backend**) | Caisse | `checkout` | 80 | Prépare l’achat et demande l’enregistrement de la commande. |
+| Traitement (**backend**) | Commandes | `orders` | 80 | Reçoit les commandes et les enregistre ou les relit dans la base. |
+| Données (**database**) | PostgreSQL | `orders-postgresql` | 5432 | Conserve les commandes sur le volume associé au PVC. |
+
+Dans la configuration fournie, le catalogue, le panier et l’état de la caisse fonctionnent en mémoire. **Les commandes enregistrées par le service `orders` doivent être conservées dans PostgreSQL.**
+
+### Accès et tests
+
+- **Traefik et Ingress** · L’Ingress définit le nom et le chemin qui donnent accès au frontend. Traefik applique cette règle aux requêtes venant du navigateur.
+- **HPA** · Ajuste le nombre de réplicas du frontend selon la mesure CPU.
+- **k6** · Envoie les requêtes du test de charge et produit le rapport que vous utiliserez pour comparer vos essais.
 
 ## Séance 27 · Mettre la boutique en service
 
