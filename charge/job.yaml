@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: charge-ui
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 270
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+      - name: k6
+        image: grafana/k6:0.57.0
+        args:
+        - run
+        - /scripts/test.js
+        env:
+        - name: VUS
+          value: '4'
+        - name: ITERATIONS
+          value: '1000000'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 64Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        volumeMounts:
+        - name: script
+          mountPath: /scripts
+          readOnly: true
+      volumes:
+      - name: script
+        configMap:
+          name: charge-ui-script
