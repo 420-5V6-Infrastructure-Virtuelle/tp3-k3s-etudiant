@@ -1,4 +1,6 @@
+# Namespace dédié au TP : sépare ces ressources de celles des labs.
 apiVersion: v1
 kind: Namespace
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: tp3-boutique

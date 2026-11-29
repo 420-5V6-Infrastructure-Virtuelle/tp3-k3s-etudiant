@@ -1,37 +1,54 @@
+# Stockage demandé pour PostgreSQL, suivi du Service et du StatefulSet.
 apiVersion: v1
 kind: PersistentVolumeClaim
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: orders-data
+# Configuration souhaitée pour cet objet.
 spec:
+  # À compléter : classe de stockage demandée dans l’étape 1.
   storageClassName: A_COMPLETER
   accessModes:
+  # À compléter : mode d’accès adapté au stockage demandé.
   - A_COMPLETER
+  # Capacité de stockage demandée par le PVC.
   resources:
     requests:
+      # À compléter : capacité demandée pour le volume persistant.
       storage: A_COMPLETER
+# Objet suivant du même fichier.
 ---
 apiVersion: v1
 kind: Service
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: orders-postgresql
+# Configuration souhaitée pour cet objet.
 spec:
   clusterIP: None
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     app.kubernetes.io/name: orders-postgresql
+  # Port du Service et destination dans les conteneurs sélectionnés.
   ports:
   - name: postgresql
     port: 5432
+# Objet suivant du même fichier.
 ---
 apiVersion: apps/v1
 kind: StatefulSet
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: orders-postgresql
+# Configuration souhaitée pour cet objet.
 spec:
   serviceName: orders-postgresql
   replicas: 1
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     matchLabels:
       app.kubernetes.io/name: orders-postgresql
+  # Définition des Pods que ce contrôleur doit maintenir.
   template:
     metadata:
       labels:
@@ -41,9 +58,11 @@ spec:
       containers:
       - name: postgresql
         image: public.ecr.aws/docker/library/postgres:16.1
+        # Port sur lequel l’application écoute dans son conteneur.
         ports:
         - name: postgresql
           containerPort: 5432
+        # Variables supplémentaires et références aux identifiants du Secret.
         env:
         - name: POSTGRES_DB
           value: orders
@@ -59,6 +78,7 @@ spec:
               key: password
         - name: PGDATA
           value: /data/pgdata
+        # Vérification fournie pour déterminer si le conteneur est prêt. Conservez-la.
         readinessProbe:
           exec:
             command:
@@ -67,16 +87,21 @@ spec:
             - pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
           initialDelaySeconds: 3
           periodSeconds: 3
+        # Demandes de ressources pour le placement et limites pendant l’exécution.
         resources:
           requests:
             cpu: 100m
             memory: 256Mi
           limits:
             memory: 512Mi
+        # Dossiers dans lesquels le conteneur accède aux volumes.
         volumeMounts:
         - name: data
+          # À compléter : dossier de montage cohérent avec la variable PGDATA.
           mountPath: A_COMPLETER
+      # Volumes accessibles aux conteneurs de ce Pod.
       volumes:
       - name: data
         persistentVolumeClaim:
+          # À compléter : nom du PVC qui fournira le volume.
           claimName: A_COMPLETER

@@ -1,0 +1,6 @@
+# À ÉCRIRE — Règle Ingress de la boutique.
+# Rédigez ici le manifeste demandé à l’étape 2 du README.
+# Vérifiez le nom du site, la classe Ingress, le chemin et le port du Service ui.
+# Ce fichier contient seulement des commentaires pour le moment.
+# Écrivez le manifeste avant de le valider avec un dry-run, puis de l’appliquer.
+# Nom de l’objet (metadata.name) : boutique; le nom du site va dans spec.rules[].host.

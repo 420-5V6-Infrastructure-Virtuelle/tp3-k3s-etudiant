@@ -1,24 +1,17 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: ui
-data:
-  RETAIL_UI_THEME: teal
-  RETAIL_UI_ENDPOINTS_CATALOG: http://catalog
-  RETAIL_UI_ENDPOINTS_CARTS: http://carts
-  RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout
-  RETAIL_UI_ENDPOINTS_ORDERS: http://orders
-  RETAIL_UI_SEARCH_ENABLED: 'false'
----
+# Application gérée par un Deployment et accessible par son Service interne.
 apiVersion: apps/v1
 kind: Deployment
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: ui
+# Configuration souhaitée pour cet objet.
 spec:
   replicas: 1
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     matchLabels:
       app.kubernetes.io/name: ui
+  # Définition des Pods que ce contrôleur doit maintenir.
   template:
     metadata:
       labels:
@@ -29,22 +22,28 @@ spec:
       - name: ui
         image: public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
         imagePullPolicy: IfNotPresent
+        # Port sur lequel l’application écoute dans son conteneur.
         ports:
         - name: http
           containerPort: 8080
           protocol: TCP
+        # Vérification fournie pour déterminer si le conteneur est prêt. Conservez-la.
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8080
           initialDelaySeconds: 10
+        # Demandes de ressources pour le placement et limites pendant l’exécution.
         resources:
           limits:
             memory: 512Mi
+            # À compléter : valeur CPU dans les bornes précisées dans le README.
             cpu: A_COMPLETER
           requests:
+            # À compléter : valeur CPU dans les bornes précisées dans le README.
             cpu: A_COMPLETER
             memory: 512Mi
+        # Réglages de sécurité fournis : conservez cette configuration.
         securityContext:
           capabilities:
             add:
@@ -54,12 +53,15 @@ spec:
           readOnlyRootFilesystem: true
           runAsNonRoot: true
           runAsUser: 1000
+        # Dossiers dans lesquels le conteneur accède aux volumes.
         volumeMounts:
         - mountPath: /tmp
           name: tmp-volume
+        # Charger les paramètres du ConfigMap dans les variables du conteneur.
         envFrom:
         - configMapRef:
             name: ui
+        # Variables supplémentaires et références aux identifiants du Secret.
         env:
         - name: JAVA_OPTS
           value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
@@ -75,22 +77,29 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: spec.nodeName
+      # Droits d’accès aux volumes fournis pour les conteneurs.
       securityContext:
         fsGroup: 1000
+      # Volumes accessibles aux conteneurs de ce Pod.
       volumes:
       - name: tmp-volume
         emptyDir:
           medium: Memory
+# Objet suivant du même fichier.
 ---
 apiVersion: v1
 kind: Service
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: ui
+# Configuration souhaitée pour cet objet.
 spec:
   type: ClusterIP
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     app.kubernetes.io/name: ui
+  # Port du Service et destination dans les conteneurs sélectionnés.
   ports:
   - name: http
-    port: 80
+    port: 8081
     targetPort: http

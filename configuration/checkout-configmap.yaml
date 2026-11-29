@@ -1,0 +1,12 @@
+# Configuration non confidentielle du composant. Respectez le namespace indiqué.
+apiVersion: v1
+kind: ConfigMap
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
+metadata:
+  name: checkout
+  namespace: tp3-boutique
+# Paramètres non confidentiels transmis à l’application.
+data:
+  RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: in-memory
+  # À compléter : URL interne du Service qui enregistre les commandes.
+  RETAIL_CHECKOUT_ENDPOINTS_ORDERS: A_COMPLETER

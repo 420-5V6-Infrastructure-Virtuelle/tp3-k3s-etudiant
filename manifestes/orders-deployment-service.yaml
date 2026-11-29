@@ -1,22 +1,17 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: orders
-data:
-  RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
-  RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-postgresql:5432
-  RETAIL_ORDERS_PERSISTENCE_NAME: orders
-  RETAIL_ORDERS_MESSAGING_PROVIDER: in-memory
----
+# Application gérée par un Deployment et accessible par son Service interne.
 apiVersion: apps/v1
 kind: Deployment
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: orders
+# Configuration souhaitée pour cet objet.
 spec:
   replicas: 1
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     matchLabels:
       app.kubernetes.io/name: orders
+  # Définition des Pods que ce contrôleur doit maintenir.
   template:
     metadata:
       labels:
@@ -27,21 +22,25 @@ spec:
       - name: orders
         image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
         imagePullPolicy: IfNotPresent
+        # Port sur lequel l’application écoute dans son conteneur.
         ports:
         - name: http
           containerPort: 8080
           protocol: TCP
+        # Vérification fournie pour déterminer si le conteneur est prêt. Conservez-la.
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8080
           initialDelaySeconds: 10
+        # Demandes de ressources pour le placement et limites pendant l’exécution.
         resources:
           limits:
             memory: 512Mi
           requests:
             cpu: 256m
             memory: 512Mi
+        # Réglages de sécurité fournis : conservez cette configuration.
         securityContext:
           capabilities:
             drop:
@@ -49,40 +48,54 @@ spec:
           readOnlyRootFilesystem: true
           runAsNonRoot: true
           runAsUser: 1000
+        # Dossiers dans lesquels le conteneur accède aux volumes.
         volumeMounts:
         - mountPath: /tmp
           name: tmp-volume
+        # Charger les paramètres du ConfigMap dans les variables du conteneur.
         envFrom:
         - configMapRef:
             name: orders
+        # Variables supplémentaires et références aux identifiants du Secret.
         env:
         - name: JAVA_OPTS
           value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
         - name: RETAIL_ORDERS_PERSISTENCE_USERNAME
           valueFrom:
             secretKeyRef:
+              # À compléter : nom de l’objet référencé. Comparez avec sa définition.
               name: A_COMPLETER
+              # À compléter : clé du Secret attendue par ce composant.
               key: A_COMPLETER
         - name: RETAIL_ORDERS_PERSISTENCE_PASSWORD
           valueFrom:
             secretKeyRef:
+              # À compléter : nom de l’objet référencé. Comparez avec sa définition.
               name: A_COMPLETER
+              # À compléter : clé du Secret attendue par ce composant.
               key: A_COMPLETER
+      # Droits d’accès aux volumes fournis pour les conteneurs.
       securityContext:
         fsGroup: 1000
+      # Volumes accessibles aux conteneurs de ce Pod.
       volumes:
       - name: tmp-volume
         emptyDir:
           medium: Memory
+# Objet suivant du même fichier.
 ---
 apiVersion: v1
 kind: Service
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: orders
+# Configuration souhaitée pour cet objet.
 spec:
   type: ClusterIP
+  # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     app.kubernetes.io/name: orders
+  # Port du Service et destination dans les conteneurs sélectionnés.
   ports:
   - name: http
     port: 80

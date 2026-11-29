@@ -1,0 +1,11 @@
+# Configuration non confidentielle du composant. Respectez le namespace indiqué.
+apiVersion: v1
+kind: ConfigMap
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
+metadata:
+  name: catalog
+  namespace: tp3-boutique
+# Paramètres non confidentiels transmis à l’application.
+data:
+  RETAIL_CATALOG_PERSISTENCE_PROVIDER: in-memory
+  RETAIL_CATALOG_SEARCH_ENABLED: 'false'

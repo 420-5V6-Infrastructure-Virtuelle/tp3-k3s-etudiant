@@ -1,10 +1,14 @@
+# Générateur k6 fourni : utilisez les mêmes paramètres dans les deux essais.
 apiVersion: batch/v1
 kind: Job
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
 metadata:
   name: charge-ui
+# Configuration souhaitée pour cet objet.
 spec:
   backoffLimit: 0
   activeDeadlineSeconds: 270
+  # Définition des Pods que ce contrôleur doit maintenir.
   template:
     spec:
       automountServiceAccountToken: false
@@ -12,14 +16,17 @@ spec:
       containers:
       - name: k6
         image: grafana/k6:0.57.0
+        # Arguments qui lancent k6 avec le fichier du script monté.
         args:
         - run
         - /scripts/test.js
+        # Variables supplémentaires et références aux identifiants du Secret.
         env:
         - name: VUS
           value: '4'
         - name: ITERATIONS
           value: '1000000'
+        # Demandes de ressources pour le placement et limites pendant l’exécution.
         resources:
           requests:
             cpu: 100m
@@ -27,10 +34,12 @@ spec:
           limits:
             cpu: 500m
             memory: 256Mi
+        # Dossiers dans lesquels le conteneur accède aux volumes.
         volumeMounts:
         - name: script
           mountPath: /scripts
           readOnly: true
+      # Volumes accessibles aux conteneurs de ce Pod.
       volumes:
       - name: script
         configMap:

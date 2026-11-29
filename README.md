@@ -1,191 +1,346 @@
 # TP3 - Mettre en service la boutique du cégep
 
-## Mandat
+## Votre mandat
 
-Le cégep veut mettre en ligne une boutique de démonstration. L’équipe de développement fournit l’application et ses images. Votre mandat est de la déployer sur votre cluster K3s, de rendre ses commandes persistantes et de vérifier le comportement de l’interface sous charge. Avant de remettre votre travail, vous devrez aussi diagnostiquer et corriger un incident.
+**La boutique du cégep prépare le Black Friday.** Elle attend beaucoup plus de visiteurs que d’habitude. Votre mandat est de déployer l’application sur K3s, de conserver ses commandes et de vérifier que l’interface peut ajouter des Pods lorsque la charge augmente.
 
-**Le TP3 compte pour 20 % de la note finale. Vous disposez de deux séances de trois heures pour réaliser l’ensemble du travail.** Suivez les étapes dans l’ordre, à votre rythme.
+**Valeur : 20 % de la note finale.** Vous avez deux séances de trois heures et pouvez travailler à l’extérieur. Les parties ne sont pas réparties par séance.
+
+Utilisez votre cluster existant et les images fournies. Aucun développement de l’application ni construction d’image n’est demandé.
+
+## Travail personnel et utilisation de l’IA
+
+**L’utilisation d’une intelligence artificielle est interdite pour ce TP**, y compris pour générer, compléter, corriger ou expliquer les manifestes, le script et le rapport. Désactivez les assistants IA dans votre éditeur, comme Copilot. Le site du cours, les labs, la documentation et les fonctions classiques de VS Code restent permis.
+
+Vous devez comprendre vos fichiers et vos commandes. Ajoutez la déclaration de travail personnel prévue dans le modèle de rapport.
 
 ## Préparation
 
-### Cloner le dépôt
-
-Dans le terminal de la VM où vous utilisez `kubectl`, clonez le dépôt avec le compte GitHub qui a accès au TP.
+Clonez le projet sur votre VM de travail.
 
 ```bash
 git clone https://github.com/420-5V6-Infrastructure-Virtuelle/tp3-k3s-etudiant.git
 ```
 
-Placez-vous à la racine du projet.
+Ouvrez son dossier.
 
 ```bash
 cd tp3-k3s-etudiant
 ```
 
-### Travailler dans VS Code
-
-**L’utilisation de VS Code est fortement recommandée pour ce TP.** Ouvrez le dossier complet du projet pour avoir les manifestes et le terminal dans la même fenêtre.
+**VS Code est fortement recommandé**, avec les extensions **YAML** (validation et autocomplétion), **Kubernetes** (ressources du cluster) et **Remote – SSH** (accès à la VM).
 
 ```bash
 code .
 ```
 
-Reprenez les extensions vues au Lab1.
+[Revoir l’installation et les extensions au Lab1](https://420-5v6.org/02-kubernetes/exercices/lab01_installation_k3s/).
 
-- **YAML (Red Hat)** · Repérez les problèmes d’indentation et de syntaxe. Utilisez l’autocomplétion et la validation YAML pendant que vous complétez les manifestes.
-- **Kubernetes (Microsoft)** · Utilisez l’autocomplétion des champs Kubernetes et l’explorateur pour retrouver vos Pods, Services et Ingress dans le namespace du TP. Vérifiez que l’explorateur et le terminal utilisent le même contexte Kubernetes.
-- **Remote – SSH** · Si VS Code est installé sur votre poste, ouvrez le dossier du TP sur la VM avec cette extension.
+### Vérifier l’environnement
 
-Utilisez le **terminal intégré** pour lancer les commandes depuis la racine du projet et lire le résultat avant de poursuivre. [Installation et extensions VS Code du Lab1](https://420-5v6.org/02-kubernetes/exercices/lab01_installation_k3s/)
+Vérifiez le contexte, les nœuds `Ready`, les métriques, la classe Ingress `traefik` et la StorageClass `local-path`. Les Pods applicatifs doivent s’exécuter sur les **workers**.
 
-## Fichiers et environnement
+Commandes à revoir au besoin :
 
-Utilisez le namespace `tp3-boutique` sur le cluster K3s monté durant le cours. Vérifiez que vos workers sont prêts, que les métriques sont disponibles et que Traefik et la StorageClass `local-path` sont présents.
+- [Commandes kubectl : nœuds, Pods et ressources du cluster](https://420-5v6.org/02-kubernetes/theorie/05_creation_imperative/).
+- [Lab4 : vérifier Traefik et la classe Ingress](https://420-5v6.org/02-kubernetes/exercices/lab04-reseau-k3s-exercices/).
+- [Lab6.1 : vérifier les métriques CPU et mémoire](https://420-5v6.org/02-kubernetes/exercices/lab06a_ressources/).
+- [Stockage persistant : vérifier la classe local-path](https://420-5v6.org/02-kubernetes/theorie/10_stockage_persistant/).
 
-Vous pouvez vous appuyer sur les labs précédents pour retrouver les commandes de validation, de déploiement et de diagnostic. **Appliquez un fichier à la fois** et vérifiez son résultat avant de passer au suivant.
-
-| Fichiers | Travail attendu |
-|---|---|
-| `namespace.yaml`, `manifestes/catalog.yaml` et `manifestes/carts.yaml` | Fournis, prêts à être appliqués. |
-| `manifestes/postgresql.yaml`, `orders.yaml`, `checkout.yaml` et `ui.yaml` | Remplacer tous les marqueurs `A_COMPLETER` dans ces fichiers. |
-| `manifestes/ingress.yaml` et `charge/hpa.yaml` | Écrire les deux manifestes. |
-| `charge/test.js` et `charge/job.yaml` | Utiliser le même scénario dans les deux essais. |
+Travaillez dans **`tp3-boutique`**. Conservez son PVC et son Secret pendant les essais. Ne modifiez pas les ressources des labs précédents; en cas de manque de capacité, relevez les événements et consultez l’enseignant.
 
 ## Architecture de la boutique
 
-L’application est organisée en **trois tiers**. Chaque tiers a une responsabilité. Dans cette boutique, le backend comprend quatre services qui se partagent le traitement.
-
-Le schéma montre le trajet général d’une requête. Dans votre schéma de remise, indiquez les Services et les communications que vous aurez relevés pendant le déploiement.
+Trois tiers : **présentation**, **traitement** et **données**. Le backend regroupe plusieurs services.
 
 ```mermaid
 flowchart TD
-    A["Navigateur"] --> B["Traefik"]
-    B -->|Règle Ingress| C["Frontend"]
-    C --> D["Backend"]
-    D --> E["Base de données"]
+    N["Navigateur"] --> T["Traefik"]
+    T -->|"Règle Ingress"| U["Frontend : interface Web"]
+    U --> B["Backend : catalogue, panier, caisse et commandes"]
+    B --> D["Données : PostgreSQL"]
 ```
 
-| Tiers | Composant | Service Kubernetes | Port du Service | Rôle |
-|---|---|---|---:|---|
-| Présentation (**frontend**) | Interface Web | `ui` | 80 | Affiche la boutique dans le navigateur et appelle les services du backend. |
-| Traitement (**backend**) | Catalogue | `catalog` | 80 | Fournit la liste et les détails des articles. |
-| Traitement (**backend**) | Panier | `carts` | 80 | Gère les articles ajoutés au panier. |
-| Traitement (**backend**) | Caisse | `checkout` | 80 | Prépare l’achat et demande l’enregistrement de la commande. |
-| Traitement (**backend**) | Commandes | `orders` | 80 | Reçoit les commandes et les enregistre ou les relit dans la base. |
-| Données (**database**) | PostgreSQL | `orders-postgresql` | 5432 | Conserve les commandes sur le volume associé au PVC. |
+Ce schéma donne une vue générale. Votre schéma de remise devra préciser les communications réellement configurées.
 
-Dans la configuration fournie, le catalogue, le panier et l’état de la caisse fonctionnent en mémoire. **Les commandes enregistrées par le service `orders` doivent être conservées dans PostgreSQL.**
+| Tiers | Composant | Service Kubernetes | Port du Service | Port du conteneur | Rôle |
+|---|---|---|---:|---:|---|
+| Présentation | Interface Web | `ui` | 8081 | 8080 | Sert les pages et appelle le backend. |
+| Traitement | Catalogue | `catalog` | 80 | 8080 | Fournit les articles. |
+| Traitement | Panier | `carts` | 80 | 8080 | Conserve le contenu des paniers en mémoire. |
+| Traitement | Caisse | `checkout` | 80 | 8080 | Prépare l’achat et demande son enregistrement à `orders`. |
+| Traitement | Commandes | `orders` | 80 | 8080 | Enregistre et relit les commandes dans PostgreSQL. |
+| Données | PostgreSQL | `orders-postgresql` | 5432 | 5432 | Conserve les commandes sur le volume associé au PVC `orders-data`. |
 
-### Accès et tests
+Le catalogue, le panier et l’état de la caisse fonctionnent en mémoire. **La preuve de persistance porte sur une commande enregistrée par `orders` dans PostgreSQL.** Il y aura des tests de mise à l’échelle (autoscaling) seulement sur le composant **`ui`**.
 
-- **Traefik et Ingress** · L’Ingress définit le nom et le chemin qui donnent accès au frontend. Traefik applique cette règle aux requêtes venant du navigateur.
-- **HPA** · Ajuste le nombre de réplicas du frontend selon la mesure CPU.
-- **k6** · Envoie les requêtes du test de charge et produit le rapport que vous utiliserez pour comparer vos essais.
+## Fichiers à utiliser
+
+**Vert : fourni. Jaune : à modifier. Rouge : à écrire.** Lisez les commentaires des YAML avant de travailler.
+
+| Fichiers | Travail attendu |
+|---|---|
+| `namespace.yaml`, ConfigMaps `catalog`, `carts` et `orders`, Deployments et Services `catalog` et `carts` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Lire et appliquer ces fichiers.</span> |
+| `configuration/checkout-configmap.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter l’adresse du Service des commandes.</span> |
+| `configuration/ui-configmap.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Changer le thème à l’étape 3.</span> |
+| `manifestes/postgresql-pvc-service-statefulset.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter la demande de stockage et son montage.</span> |
+| `manifestes/orders-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les références au Secret.</span> |
+| `manifestes/ui-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Choisir les ressources CPU dans les bornes demandées.</span> |
+| `manifestes/checkout-deployment-service.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Lire le fichier et vérifier le lien avec son ConfigMap.</span> |
+| `manifestes/ui-ingress.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger l’Ingress selon les exigences de l’étape 2.</span> |
+| `charge/ui-hpa.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger le HPA selon les exigences de l’étape 5.</span> |
+| `charge/test.js`, `charge/charge-ui-job.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Utiliser la même charge dans les deux essais.</span> |
+| `manifestes/incident-corrige-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier à l’étape 6** — Reprendre le manifeste d’incident fourni et enregistrer sa correction.</span> |
+
+Les fichiers Ingress, HPA et de correction contiennent seulement des consignes : leur contenu reste à écrire.
+
+### Méthode à suivre
+
+1. Créez le namespace avec `namespace.yaml`; vous pouvez appliquer directement ce fichier fourni.
+2. Appliquez les ConfigMaps sans `-n` : leur namespace est dans le fichier. Pour les fichiers de `manifestes/` et `charge/`, utilisez **`-n tp3-boutique`**.
+3. Pour chaque autre fichier prêt, faites un **dry-run serveur** pour repérer les erreurs, puis **apply** et une **vérification du résultat**. Suivez aussi le `rollout status` des Deployments et du StatefulSet.
+
+Appliquez un fichier à la fois. Un dry-run réussi ne remplace pas un test de fonctionnement.
+
+**Complétez aussi [le squelette `deployer.sh`](deployer.sh) au fur et à mesure.** Ce squelette regroupe uniquement le déploiement : configurations, stockage, composants et Ingress. Gardez les tests, la charge, le HPA et le dépannage à l’extérieur du script.
+
+Avant sa première exécution, créez le namespace puis le Secret demandé à l’étape 1. Le script conserve le Secret existant. Il crée le PVC au premier déploiement et le réutilise ensuite, sans le supprimer. `set -eu`, déjà fourni, arrête le script si une commande échoue ou si une variable non définie est utilisée. Retirez le message et `exit 1` lorsque le squelette est complété.
+
+Lancez votre script depuis un terminal Bash :
+
+```bash
+bash deployer.sh
+```
+
+**Pendant le travail, remplissez [le modèle de rapport](remise/modele-rapport.md).** Répondez à ses questions et conservez les preuves demandées ci-dessous, sans copier chaque sortie du terminal.
 
 ## Travail à réaliser
 
-### 1. Compléter la configuration et le stockage
-
-Créez le namespace. Le manifeste de PostgreSQL contient le PVC, le Service de la base et le StatefulSet. Le StatefulSet doit conserver **un seul réplica**.
+### 1. Déployer les composants et le stockage
 
 > **Lire le manifeste**
 >
-> **Ouvrez `manifestes/postgresql.yaml`.**
+> Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`.
 >
-> - Dans le StatefulSet, sous `spec.template.spec.containers[].env`, quel Secret et quelles clés PostgreSQL s’attend-il à trouver ?
-> - Comparez `spec.template.spec.volumes[].persistentVolumeClaim.claimName` au `metadata.name` du PVC. Quel nom doit relier le Pod à sa demande de stockage ?
-> - Comparez la variable `PGDATA` et le `mountPath` à compléter. Où devez-vous monter le volume pour que les fichiers de PostgreSQL y soient écrits ?
+> - Dans le PVC, quelles valeurs faut-il placer dans `storageClassName`, `accessModes` et `requests.storage` ?
+> - Dans le StatefulSet, comparez les références du Secret, `PGDATA`, `mountPath` et `claimName`. Quels liens devez-vous compléter ?
 
-- Créez le Secret attendu par PostgreSQL. Choisissez un mot de passe et conservez le même Secret pendant les essais.
-- Complétez le PVC pour demander **1 Gi** sur la StorageClass `local-path`. Choisissez le mode d’accès adapté à cette base sur un seul nœud.
-- Complétez le montage dans le StatefulSet. Déployez PostgreSQL et vérifiez que son Pod est prêt et que le PVC est `Bound`.
+Créez le Secret attendu dans `tp3-boutique`. Complétez le stockage : **1 Gi**, classe **`local-path`**, montage adapté à PostgreSQL. Gardez **un seul réplica** de la base. Vérifiez son Pod prêt et son PVC `Bound`.
 
 > **Lire le manifeste**
 >
-> **Ouvrez `manifestes/orders.yaml` et `manifestes/checkout.yaml`.**
+> Ouvrez `manifestes/orders-deployment-service.yaml` et les ConfigMaps `orders` et `checkout` dans `configuration/`.
 >
-> - Dans `orders.yaml`, comparez les champs `env[].valueFrom.secretKeyRef` aux références lues dans PostgreSQL. Quelles références doivent correspondre pour que les deux composants partagent les mêmes identifiants ?
-> - Dans `checkout.yaml`, sous `data.RETAIL_CHECKOUT_ENDPOINTS_ORDERS`, quelle adresse interne faut-il indiquer à partir du nom et du port du Service de commandes ?
+> - Dans `orders`, quelles références `secretKeyRef` doivent correspondre à celles de PostgreSQL ?
+> - Dans les deux ConfigMaps, quels noms de Services et ports permettent de joindre la base et le service des commandes ?
 
-Complétez les fichiers, puis déployez le catalogue, le panier, les commandes et la caisse. Vérifiez que chaque Deployment est prêt.
+Complétez les champs `A_COMPLETER`, puis déployez **catalogue, panier, commandes et caisse** avec leur configuration.
 
 > **Lire le manifeste**
 >
-> **Ouvrez `manifestes/ui.yaml` avant d’appliquer le Deployment de l’interface.**
+> Ouvrez `configuration/ui-configmap.yaml` et `manifestes/ui-deployment-service.yaml`.
 >
-> - Dans `spec.template.spec.containers[].resources.requests.cpu`, quelle demande CPU allez-vous déclarer pour la première mesure ?
-> - Dans `spec.template.spec.containers[].resources.limits.cpu`, quel plafond CPU allez-vous fixer ?
+> - Dans `envFrom`, `resources` et `readinessProbe`, où sont déclarés la configuration, les ressources et le test de disponibilité ?
+> - Comparez les labels des Pods, le sélecteur du Service et les ports : quels champs doivent correspondre ?
 
-Complétez ensuite le CPU de l’interface dans `manifestes/ui.yaml`. Pour le premier déploiement, choisissez une **request de 100m à 250m** et une **limit de 300m à 500m**. Gardez les valeurs de mémoire fournies. Vous reviendrez sur votre choix à l’étape 4. Appliquez `ui.yaml` et vérifiez qu’un Pod d’interface est prêt.
+Pour `ui`, choisissez une **request CPU de 100m à 250m** et une **limit de 300m à 500m**. Gardez la mémoire et les sondes fournies. Déployez l’interface avec un seul Pod prêt.
 
-### 2. Écrire l’Ingress
+**Preuves :** composants prêts sur les workers, lien PVC/PV et démarche dry-run/apply/rollout pour `ui`. Expliquez le rôle du StatefulSet et la différence entre `Running` et prêt.
 
-Créez `manifestes/ingress.yaml` à partir des exigences suivantes.
+### 2. Écrire l’Ingress et vérifier le réseau
 
-- Utiliser la classe Ingress `traefik`.
-- Répondre au nom `boutique.lab.test`, pour le chemin `/` et ses sous-chemins.
-- Diriger les demandes vers le Service de l’interface et son port. Les autres Services demeurent internes.
-- Associer le nom à une adresse qui permet de joindre Traefik depuis le poste qui ouvre le navigateur.
+Rédigez `manifestes/ui-ingress.yaml` :
 
-Validez puis appliquez le manifeste. Ouvrez la boutique et vérifiez que vous pouvez afficher le catalogue, ajouter un article au panier et obtenir un **Order ID** après avoir passé une commande.
+- Nom de l’objet (`metadata.name`) : **`boutique`**.
+- Classe **`traefik`**, nom du site (`spec.rules.host`) : **`boutique.blackfriday.test`**.
+- Chemin **`/`** et ses sous-chemins.
+- Destination : Service **`ui`**, port **`8081`**.
 
-**À noter dans OneNote.** Joignez une preuve d’accès à la boutique par son nom et de la confirmation de la commande. Ajoutez un schéma simple avec Traefik, l’interface, la caisse, le service de commandes et PostgreSQL. Indiquez par quels Services circulent les demandes.
+Le navigateur joint Traefik sur **80**; le conteneur `ui` écoute sur **8080**. Les autres Services restent internes.
 
-### 3. Démontrer la persistance
+Associez le nom du site à l’IP d’entrée de Traefik. Ouvrez la boutique, affichez le catalogue et passez une commande. **Conservez son Order ID pour l’étape 4.**
 
-Vous devez prouver que **la commande passée à l’étape 2** est encore disponible après le remplacement du Pod PostgreSQL. Choisissez les commandes de vérification et exécutez-les avant et après le remplacement.
+Depuis un Pod temporaire `nicolaka/netshoot`, vérifiez la résolution DNS de `catalog` et une réponse **HTTP 200** à **`http://catalog:80/health`**. Supprimez ensuite le Pod de diagnostic.
 
-1. Relevez l’Order ID et confirmez que le service `orders` renvoie cette commande. L’API interne expose la liste sur `GET /orders`. Un accès temporaire au Service par port-forward est possible.
-2. Relevez le nom et l’UID du Pod PostgreSQL, ainsi que le PVC et le volume auquel il est lié.
-3. Supprimez uniquement le **Pod PostgreSQL** et attendez que son remplaçant soit prêt.
-4. Vérifiez l’UID du nouveau Pod, le lien entre le PVC et le volume, puis retrouvez le même Order ID par l’API. Utilisez la commande passée avant le remplacement pour les deux vérifications.
+**Preuves :** accès par nom, confirmation de commande, DNS et HTTP internes. Ajoutez un schéma des composants, Services et ports. Expliquez les rôles de CoreDNS, Flannel, du fichier hosts, du sélecteur et des ports du Service `ui`.
 
-**À noter dans OneNote.** Présentez un tableau « Avant / Après » avec le nom et l’UID du Pod, le nom du PVC, le nom du PV et l’Order ID. Joignez les commandes et les extraits de sortie qui établissent vos résultats. Expliquez le rôle du StatefulSet et du PVC dans ce que vous avez observé.
+### 3. Modifier la configuration et les réplicas
 
-### 4. Mesurer l’interface et écrire le HPA
+**Thème de la boutique**
 
-Le scénario fourni sollicite le CPU de l’interface en passant par le Service `ui`. Il est indépendant du parcours d’achat. Réutilisez les fichiers de `charge/` pour les deux essais et gardez le même scénario.
+Dans `configuration/ui-configmap.yaml`, choisissez un autre thème parmi `default`, `green`, `orange` et `teal`.
+
+1. Appliquez le ConfigMap seul et observez la page.
+2. Demandez au Deployment de remplacer ses Pods, attendez qu’ils soient prêts et vérifiez le nouveau thème.
+3. Conservez les valeurs avant/après et la même référence d’image. Expliquez quand les nouvelles variables sont reçues.
+
+**Réplicas de `ui`, avant le HPA**
+
+1. Avec une commande impérative, passez à **deux Pods prêts**.
+2. Comparez leurs IP aux destinations du Service dans ses EndpointSlices.
+3. Supprimez un Pod et vérifiez son remplacement : deux Pods doivent redevenir prêts, sans modifier le Service.
+4. Revenez à **un seul réplica prêt** et gardez `replicas: 1` dans le manifeste initial.
+
+**Preuves :** avant/après et explication du remplacement automatique. La répartition entre les workers n’a pas à être égale.
+
+**À expliquer :** pour préparer QA, quel namespace, quelles configurations et quelles données faudrait-il prévoir ? Quels fichiers et images seraient réutilisables ? Aucun deuxième déploiement n’est demandé.
+
+### 4. Vérifier la persistance
+
+1. Retrouvez l’Order ID de l’étape 2 par **`GET /orders`**. Un port-forward vers le Service `orders` est possible.
+2. Notez le nom et l’UID du Pod PostgreSQL, le PVC et le PV.
+3. Supprimez **seulement le Pod PostgreSQL**, puis attendez son remplaçant prêt.
+4. Retrouvez la même commande par l’API et comparez les cinq éléments.
+
+**Preuve :** tableau « Avant / Après » avec les commandes et sorties utiles. Le nom du Pod peut rester identique : vérifiez son remplacement avec l’UID.
+
+Expliquez les limites du stockage local, la différence avec une sauvegarde et ce qu’apporterait NFS. Aucune installation NFS n’est demandée.
+
+### 5. Comparer sans et avec autoscaling
+
+Pour préparer le Black Friday, comparez **un Pod fixe**, puis **le HPA**. Le script fourni sollicite le CPU de `ui` via **`ui:8081/utility/stress/{iterations}`**. Il ne teste pas toute la chaîne d’achat.
 
 > **Lire le manifeste**
 >
-> **Avant de lancer le Job, ouvrez `charge/job.yaml`.**
+> Ouvrez `charge/charge-ui-job.yaml` et `charge/test.js`.
 >
-> - Dans `spec.template.spec.volumes[].configMap.name`, quel nom doit porter le ConfigMap qui fournit le script ?
-> - Comparez `spec.template.spec.containers[].args` à `volumeMounts[].mountPath`. Sous quel nom le fichier du script doit-il être accessible dans ce dossier ?
-> - Dans `spec.template.spec.containers[].env`, quels réglages devrez-vous garder identiques dans les deux essais ?
+> - Comparez le ConfigMap référencé, les arguments et `mountPath` : comment le Job retrouve-t-il son script ?
+> - Dans `env`, le script et `activeDeadlineSeconds`, quels paramètres fixent la charge et sa durée ?
 
-1. **Essai de référence.** Avec un seul Pod d’interface prêt, notez son CPU au repos. Créez dans le namespace le ConfigMap que le Job attend, à partir de `charge/test.js`, puis appliquez le Job fourni. Relevez le CPU pendant l’essai et conservez le rapport k6.
-2. **Choix des ressources.** Utilisez vos mesures pour confirmer ou ajuster les valeurs CPU dans `manifestes/ui.yaml`, dans les bornes indiquées à l’étape 1. Expliquez votre choix et précisez si vous avez changé les valeurs entre les essais. Si vous modifiez le Deployment, attendez qu’un Pod soit prêt avant d’ajouter le HPA.
-3. **HPA à écrire.** Créez `charge/hpa.yaml` pour le Deployment `ui`. Il doit maintenir **de 1 à 3 réplicas** et viser une utilisation moyenne de **50 % de la request CPU**. Validez et appliquez votre manifeste.
-4. **Essai avec HPA.** Supprimez le Job de référence une fois ses journaux sauvegardés. Démarrez le suivi du HPA **avant** de recréer le Job. Attendez une mesure CPU au repos, puis lancez le même scénario. Observez `TARGETS`, l’évolution des réplicas et le nombre de Pods réellement prêts. Conservez le second rapport.
+Créez le ConfigMap **`charge-ui-script`** dans `tp3-boutique`, à partir de `charge/test.js`. La clé du fichier doit être **`test.js`**, comme attendu par le Job. **Gardez les mêmes images, ressources par Pod, script, durée et paramètres du Job pour les deux essais.** Si vous changez un réglage, recommencez les deux essais.
 
-**À noter dans OneNote.** Comparez dans un tableau le nombre de requêtes, le `p(95)`, le taux d’échec, le CPU maximal observé pour un Pod d’interface et le nombre maximal de Pods prêts. Pour le deuxième essai, notez également la cible, le maximum observé dans `TARGETS` et l’évolution des réplicas. Si aucun réplica n’est ajouté, appuyez votre explication sur les mesures, le résultat du Job et les conditions ou événements du HPA.
+**Essai 1 — Sans HPA**
 
-### 5. Diagnostiquer un incident de mise en service
+Avec un seul Pod `ui` prêt et aucun HPA, relevez le CPU au repos. Lancez le Job et observez le CPU et les Pods prêts. Sauvegardez les journaux dans **`resultats/sans-hpa.txt`**, puis supprimez le Job terminé.
 
-L’enseignant vous remettra un manifeste d’incident et le symptôme à reproduire. Appliquez ce manifeste dans le namespace du TP lorsque votre essai de charge est terminé. Reproduisez le symptôme, formulez une hypothèse et choisissez les commandes qui permettent de confirmer la cause.
+**HPA à écrire dans `charge/ui-hpa.yaml`**
 
-Enregistrez la correction dans `incident-corrige.yaml`. Appliquez le fichier corrigé et refaites le test qui échouait. Conservez les données de la boutique pendant le dépannage.
+- Nom du HPA (`metadata.name`) : **`ui`**.
+- Deployment ciblé : **`ui`**, dans le namespace du TP.
+- Minimum **1**, maximum **4** réplicas.
+- Cible CPU : **60 % de la request**; calculez aussi cette cible en `m`.
+- Diminution : stabilisation de **90 secondes**, puis au plus **un Pod par période de 45 secondes**.
 
-**À noter dans OneNote.** Indiquez le symptôme, votre hypothèse, la commande et le résultat qui ont établi la cause, le champ YAML corrigé et la preuve que le service fonctionne de nouveau.
+**Essai 2 — Avec HPA**
 
-## Remise et évaluation
+Appliquez le HPA. Attendez un réplica prêt, le CPU au repos et une mesure connue dans `TARGETS`. **Lancez le suivi du HPA avant le Job**, puis reprenez le même scénario. Sauvegardez les journaux dans **`resultats/avec-hpa.txt`** et supprimez le Job terminé.
 
-- Déposez les **quatre fichiers complétés**, les **deux manifestes écrits** et `incident-corrige.yaml`.
-- Joignez les **deux rapports k6** et un **PDF des pages OneNote** contenant vos preuves et vos explications. Identifiez le test auquel correspond chaque résultat.
-- Dans les preuves, indiquez le nom du Secret et ses clés. Gardez les valeurs confidentielles hors des fichiers remis.
+Si des Pods ont été ajoutés, observez leur diminution. Pendant que le HPA pilote `ui`, **n’utilisez pas `scale` et ne réappliquez pas son Deployment pour imposer un nombre de réplicas**.
 
-| Critère | Pondération dans le TP |
+**Preuves :** deux rapports et tableau comparant requêtes, débit, `p(95)`, échecs, HTTP 200, CPU et maximum de Pods prêts. Ajoutez l’évolution de `TARGETS` et des réplicas pendant et après la charge.
+
+Expliquez les gains ou les limites observés face au pic de fréquentation. Si aucun Pod n’est ajouté, appuyez l’explication sur les requêtes, métriques et conditions du HPA. Atteindre quatre Pods n’est pas une obligation. Si le Job affiche `Failed`, lisez ses journaux : un seuil d’erreurs k6 peut avoir été dépassé.
+
+### 6. Corriger un incident
+
+L’enseignant vous fournira un symptôme et un manifeste, accessibles aussi hors classe. Appliquez l’incident **après les essais de charge**, sur une boutique fonctionnelle.
+
+Identifiez la cause et enregistrez la correction dans **`manifestes/incident-corrige-service.yaml`**. Reportez-la aussi dans le manifeste de référence, puis refaites le test qui échouait. Conservez le PVC, le Secret et les données.
+
+**Preuve :** courte fiche de dépannage avec symptôme, hypothèse, commande et sortie décisives, champ corrigé et résultat final. Elle doit permettre à un collègue de réutiliser la démarche.
+
+### 7. Rejouer le déploiement
+
+Après les essais de charge et la correction de l’incident, vérifiez que vos fichiers contiennent les réglages finaux. Arrêtez toute charge et attendez le retour à un Pod `ui` prêt.
+
+Retirez temporairement le HPA : le script réapplique le Deployment avec `replicas: 1` et ne doit pas entrer en conflit avec lui. Gardez son fichier pour le rétablir ensuite.
+
+```bash
+kubectl delete hpa ui -n tp3-boutique
+```
+
+Relancez votre script sur le déploiement existant, sans supprimer le namespace, le Secret ou le PVC.
+
+```bash
+bash deployer.sh
+```
+
+Vérifiez les composants prêts, l’accès à la boutique et la présence de la commande conservée à l’étape 4. Comparez les noms du PVC et du PV avant/après. Cette vérification montre que le script peut être rejoué en conservant les données; elle ne prouve pas un déploiement sur un cluster vierge.
+
+Testez le manifeste HPA pour repérer les erreurs.
+
+```bash
+kubectl apply --dry-run=server -n tp3-boutique -f charge/ui-hpa.yaml
+```
+
+Rétablissez ensuite le HPA.
+
+```bash
+kubectl apply -n tp3-boutique -f charge/ui-hpa.yaml
+```
+
+Vérifiez que sa mesure CPU réapparaît dans `TARGETS`.
+
+```bash
+kubectl get hpa ui -n tp3-boutique
+```
+
+**Preuves :** résultat de la réexécution, accès Web, même Order ID et mêmes PVC/PV. Dans `reproduction.md`, indiquez les prérequis et comment lancer le script; ne recopiez pas ses commandes.
+
+## Remise
+
+**14 décembre 2026 à 23 h 59 (heure de Montréal).** Le canal de dépôt sera précisé par l’enseignant.
+
+**Retard : 10 % de pénalité par jour. Après cinq jours de retard, la note est de 0.**
+
+Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conservant les zéros initiaux. Placez les fichiers suivants directement à la racine du ZIP :
+
+```text
+1234567.zip
+├── deployer.sh
+├── namespace.yaml
+├── configuration/
+│   ├── catalog-configmap.yaml
+│   ├── carts-configmap.yaml
+│   ├── checkout-configmap.yaml
+│   ├── orders-configmap.yaml
+│   └── ui-configmap.yaml
+├── manifestes/
+│   ├── catalog-deployment-service.yaml
+│   ├── carts-deployment-service.yaml
+│   ├── checkout-deployment-service.yaml
+│   ├── orders-deployment-service.yaml
+│   ├── postgresql-pvc-service-statefulset.yaml
+│   ├── ui-deployment-service.yaml
+│   ├── ui-ingress.yaml
+│   └── incident-corrige-service.yaml
+├── charge/
+│   ├── charge-ui-job.yaml
+│   ├── ui-hpa.yaml
+│   └── test.js
+├── resultats/
+│   ├── sans-hpa.txt
+│   └── avec-hpa.txt
+└── remise/
+    ├── rapport.pdf
+    └── reproduction.md
+```
+
+- **`remise/rapport.pdf`** : preuves et réponses OneNote suivant [le modèle de rapport](remise/modele-rapport.md), avec nom et matricule.
+- **`deployer.sh`** : votre script de déploiement complété.
+- **`remise/reproduction.md`** : prérequis, lancement du script et instructions pour recréer le Secret, selon [le modèle fourni](remise/reproduction.md). Indiquez son nom et ses clés, sans leurs valeurs.
+- **`resultats/`** : les deux journaux complets de k6 en texte.
+- **Les autres dossiers** : tous les fichiers finaux, fournis ou complétés, avec leurs noms exacts.
+
+Avant le dépôt, ouvrez le ZIP et vérifiez son arborescence, les rapports et le PDF. Excluez `.git`, sauvegardes, fichiers temporaires, autres ZIP, mots de passe, exports de Secret et kubeconfig. Les manifestes doivent rester propres, sans `status`, `uid` ou `resourceVersion`.
+
+Si une partie manque, expliquez-la dans `reproduction.md`; ne fabriquez pas de preuve. Conservez votre déploiement et ses données jusqu’à la correction.
+
+## Évaluation
+
+| Critère | Points sur 100 |
 |---|---:|
-| Configuration, communications et accès par Ingress | 25 % |
-| Configuration du stockage et preuve de persistance | 20 % |
-| Ressources, HPA et interprétation de la charge | 25 % |
-| Diagnostic, correction du manifeste et vérification | 20 % |
-| Qualité des preuves et des explications | 10 % |
-| **Total** | **100 %** |
+| Déploiement, lecture des manifestes et vérifications | 15 |
+| Réseau, DNS et accès par Ingress | 15 |
+| Modification de configuration et gestion des réplicas | 15 |
+| Stockage et preuve de persistance | 20 |
+| Ressources, HPA et interprétation de la charge | 20 |
+| Diagnostic et correction durable | 10 |
+| Organisation des preuves et reproductibilité | 5 |
+| **Total** | **100** |
 
-Les critères sont évalués séparément. Si une partie demeure incomplète, remettez les manifestes et les preuves que vous avez pu produire. Indiquez le résultat obtenu et la dernière vérification effectuée.
+Les critères sont évalués séparément. Une partie incomplète n’annule pas les autres : remettez vos fichiers et expliquez votre démarche. Helm, le VPA et la haute disponibilité de PostgreSQL ne sont pas demandés.
 
 ## Provenance
 
-Les images de la boutique proviennent de [Retail Store Sample v1.6.3](https://github.com/aws-containers/retail-store-sample-app/releases/tag/v1.6.3). Les manifestes sont adaptés pour K3s. [Licence du projet d’origine](provenance/LICENSE-retail-store-sample).
+Les images proviennent de [Retail Store Sample v1.6.3](https://github.com/aws-containers/retail-store-sample-app/releases/tag/v1.6.3). Elles sont déjà publiées; aucun service AWS n’est nécessaire. [Licence du projet d’origine](provenance/LICENSE-retail-store-sample).

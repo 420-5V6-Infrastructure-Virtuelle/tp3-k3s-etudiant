@@ -23,7 +23,7 @@ export const options = {
 };
 
 export default function () {
-  const response = http.get('http://ui/utility/stress/' + iterations, {
+  const response = http.get('http://ui:8081/utility/stress/' + iterations, {
     timeout: '10s',
   });
   check(response, { 'HTTP 200': (res) => res.status === 200 });

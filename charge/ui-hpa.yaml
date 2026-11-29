@@ -1,0 +1,7 @@
+# À ÉCRIRE — Autoscaling du composant ui pour le Black Friday.
+# Rédigez ici le manifeste demandé à l’étape 5 du README.
+# Les paramètres du TP sont différents de ceux des labs : relisez les exigences.
+# Vérifiez la cible, les bornes de réplicas, la métrique CPU et la diminution.
+# Ce fichier contient seulement des commentaires pour le moment.
+# Écrivez le manifeste avant de le valider avec un dry-run, puis de l’appliquer.
+# Nom de l’objet HPA (metadata.name) : ui, utilisé par les commandes du TP.

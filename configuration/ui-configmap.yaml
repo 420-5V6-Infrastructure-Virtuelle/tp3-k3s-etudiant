@@ -1,0 +1,15 @@
+# Configuration non confidentielle du composant. Respectez le namespace indiqué.
+apiVersion: v1
+kind: ConfigMap
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
+metadata:
+  name: ui
+  namespace: tp3-boutique
+# Paramètres non confidentiels transmis à l’application.
+data:
+  RETAIL_UI_THEME: teal
+  RETAIL_UI_ENDPOINTS_CATALOG: http://catalog
+  RETAIL_UI_ENDPOINTS_CARTS: http://carts
+  RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout
+  RETAIL_UI_ENDPOINTS_ORDERS: http://orders
+  RETAIL_UI_SEARCH_ENABLED: 'false'

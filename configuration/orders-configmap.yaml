@@ -1,0 +1,13 @@
+# Configuration non confidentielle du composant. Respectez le namespace indiqué.
+apiVersion: v1
+kind: ConfigMap
+# Nom de l’objet et, pour un ConfigMap, namespace de destination.
+metadata:
+  name: orders
+  namespace: tp3-boutique
+# Paramètres non confidentiels transmis à l’application.
+data:
+  RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+  RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-postgresql:5432
+  RETAIL_ORDERS_PERSISTENCE_NAME: orders
+  RETAIL_ORDERS_MESSAGING_PROVIDER: in-memory
