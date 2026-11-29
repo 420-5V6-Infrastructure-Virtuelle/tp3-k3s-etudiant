@@ -38,14 +38,51 @@ code .
 
 ### Vérifier l’environnement
 
-Vérifiez le contexte, les nœuds `Ready`, les métriques, la classe Ingress `traefik` et la StorageClass `local-path`. Les Pods applicatifs doivent s’exécuter sur les **workers**.
+Exécutez ces commandes avant de commencer le déploiement. Lisez le résultat de chacune avant de poursuivre.
 
-Commandes à revoir au besoin :
+Vérifiez que le contexte correspond à votre cluster K3s.
 
-- [Commandes kubectl : nœuds, Pods et ressources du cluster](https://420-5v6.org/02-kubernetes/theorie/05_creation_imperative/).
-- [Lab4 : vérifier Traefik et la classe Ingress](https://420-5v6.org/02-kubernetes/exercices/lab04-reseau-k3s-exercices/).
-- [Lab6.1 : vérifier les métriques CPU et mémoire](https://420-5v6.org/02-kubernetes/exercices/lab06a_ressources/).
-- [Stockage persistant : vérifier la classe local-path](https://420-5v6.org/02-kubernetes/theorie/10_stockage_persistant/).
+```bash
+# Afficher le contexte Kubernetes utilisé par les prochaines commandes.
+kubectl config current-context
+```
+
+Vérifiez que le control plane et les deux workers affichent `Ready`.
+
+```bash
+# Afficher les nœuds et leurs adresses IP.
+kubectl get nodes -o wide
+```
+
+Vérifiez que la StorageClass `local-path` est présente. Elle servira à créer le volume de PostgreSQL.
+
+```bash
+# Vérifier la classe de stockage utilisée dans le TP.
+kubectl get storageclass local-path
+```
+
+Vérifiez que la classe Ingress `traefik` est présente.
+
+```bash
+# Vérifier la classe utilisée pour publier la boutique.
+kubectl get ingressclass traefik
+```
+
+Vérifiez que le Deployment Traefik affiche `1/1` dans la colonne `READY`.
+
+```bash
+# Vérifier que le contrôleur Ingress est prêt.
+kubectl get deployment traefik -n kube-system
+```
+
+Vérifiez que les valeurs CPU et mémoire s’affichent pour les trois nœuds. Ces métriques seront nécessaires pour les essais de charge et le HPA.
+
+```bash
+# Vérifier que le cluster fournit des mesures CPU et mémoire.
+kubectl top nodes
+```
+
+Si une commande affiche une erreur ou si un composant n’est pas prêt, réglez le problème avant de déployer la boutique. Les Pods applicatifs doivent s’exécuter sur les **workers**.
 
 Travaillez dans **`tp3-boutique`**. Conservez son PVC et son Secret pendant les essais. Ne modifiez pas les ressources des labs précédents; en cas de manque de capacité, relevez les événements et consultez l’enseignant.
 
