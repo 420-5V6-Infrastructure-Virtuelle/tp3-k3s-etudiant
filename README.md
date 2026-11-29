@@ -166,6 +166,97 @@ Pour chaque Pod `ui`, choisissez une **demande CPU (`requests`) entre 10 et 25 %
 
 Complétez progressivement **uniquement les tâches commentées dans [deployer.sh](deployer.sh)** avec vos commandes de déploiement validées. La création du Secret, les tests fonctionnels, la charge et le HPA restent hors du script. Ne lancez le script complet qu’à la fin de l’étape 2.
 
+### 1. Déployer les composants et le stockage — variante pas à pas
+
+*Version à comparer au point 1 ci-dessus : il s’agit de la même étape.*
+
+#### 1.1. Créer le namespace
+
+Créez le namespace à partir du fichier `namespace.yaml`.
+
+#### 1.2. Créer le Secret
+
+PostgreSQL et le service `orders` utiliseront le même Secret, nommé `orders-db`, avec les clés `username` et `password`.
+
+```bash
+# Créer les identifiants; le mot de passe est généré aléatoirement.
+kubectl create secret generic orders-db -n tp3-boutique \
+  --from-literal=username=orders \
+  --from-literal=password="$(openssl rand -hex 24)"
+```
+
+Gardez ce Secret pendant les essais. Sa création ne va pas dans `deployer.sh`.
+
+#### 1.3. Compléter et déployer PostgreSQL
+
+Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`. Lisez les commentaires et remplacez les cinq `A_COMPLETER` :
+
+- `storageClassName` : classe **`local-path`**;
+- `accessModes` : mode adapté au volume local;
+- `requests.storage` : capacité de **1 Gi**;
+- `mountPath` : montage cohérent avec `PGDATA`;
+- `claimName` : nom du PVC défini dans ce fichier.
+
+Enregistrez le fichier, puis :
+
+1. Validez le manifeste avec un **dry-run serveur** pour repérer les erreurs sans modifier le cluster.
+2. Si la validation réussit, appliquez le manifeste.
+3. Vérifiez que PostgreSQL est prêt.
+4. Vérifiez que le PVC affiche **`Bound`** avant de poursuivre.
+
+#### 1.4. Compléter et déployer le backend
+
+**Cinq champs `A_COMPLETER` sont à remplir dans deux fichiers :**
+
+- `manifestes/orders-deployment-service.yaml` : quatre champs pour les références au Secret (noms et clés).
+- `configuration/checkout-configmap.yaml` : un champ pour l’adresse du Service des commandes.
+
+Les fichiers de `catalog` et `carts` sont déjà complets.
+
+Travaillez dans cet ordre : **`catalog`, `carts`, `orders`, `checkout`**.
+
+| Composant | ConfigMap | Deployment et Service |
+|---|---|---|
+| `catalog` | `configuration/catalog-configmap.yaml` | `manifestes/catalog-deployment-service.yaml` |
+| `carts` | `configuration/carts-configmap.yaml` | `manifestes/carts-deployment-service.yaml` |
+| `orders` | `configuration/orders-configmap.yaml` | `manifestes/orders-deployment-service.yaml` |
+| `checkout` | `configuration/checkout-configmap.yaml` | `manifestes/checkout-deployment-service.yaml` |
+
+Pour chacun :
+
+1. Ouvrez les deux fichiers. Complétez les `A_COMPLETER` lorsqu’il y en a.
+2. Testez puis appliquez son ConfigMap **sans `-n`** : le namespace est dans le fichier.
+3. Testez puis appliquez son fichier Deployment/Service avec **`-n tp3-boutique`**.
+4. Attendez le `rollout status` du Deployment avant de passer au suivant.
+
+Dans `orders`, complétez les références au Secret créé en 1.2. Dans le ConfigMap `checkout`, complétez l’adresse du Service qui enregistre les commandes.
+
+#### 1.5. Compléter et déployer l’interface
+
+**Deux champs `A_COMPLETER` sont à remplir dans `manifestes/ui-deployment-service.yaml` : la demande CPU (`requests.cpu`) et la limite CPU (`limits.cpu`).**
+
+Ouvrez `manifestes/ui-deployment-service.yaml`. Remplacez les deux `A_COMPLETER` CPU :
+
+- demande entre **10 et 25 % d’un cœur CPU**;
+- limite entre **30 et 50 % d’un cœur CPU**.
+
+Traduisez ces pourcentages en valeurs CPU valides pour Kubernetes.
+
+Testez puis appliquez `configuration/ui-configmap.yaml`, sans `-n`. Faites ensuite de même avec `manifestes/ui-deployment-service.yaml`, avec `-n tp3-boutique`. Attendez le `rollout status` du Deployment `ui`.
+
+#### 1.6. Vérifier l’ensemble et compléter le script
+
+Les six composants doivent être prêts sur les workers.
+
+```bash
+# Afficher les composants et le stockage du TP.
+kubectl get deployments,statefulsets,pods,pvc -n tp3-boutique -o wide
+```
+
+Ajoutez vos commandes de déploiement validées aux emplacements `TODO` correspondants dans `deployer.sh`, en suivant uniquement ses commentaires. Ne recopiez pas les commandes de diagnostic ni la création du Secret.
+
+**Ne lancez pas encore le script complet** : sa partie Ingress sera complétée à l’étape 2.
+
 ### 2. Écrire l’Ingress et vérifier le réseau
 
 Rédigez `manifestes/ui-ingress.yaml` :
