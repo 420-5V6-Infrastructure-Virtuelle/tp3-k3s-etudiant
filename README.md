@@ -71,7 +71,7 @@ Vérifiez que le Deployment Traefik affiche `1/1` dans la colonne `READY`.
 kubectl get deployment traefik -n kube-system
 ```
 
-Vérifiez que les mesures CPU et mémoire s’affichent pour les trois nœuds.
+Vérifiez que les valeurs CPU et mémoire s’affichent pour les trois nœuds. Ces métriques seront nécessaires pour les essais de charge et le HPA.
 
 ```bash
 # Vérifier que le cluster fournit des mesures CPU et mémoire.
@@ -92,7 +92,10 @@ flowchart TD
     T -->|"Règle Ingress"| U["Frontend : interface Web"]
     U --> B["Backend : catalogue, panier, caisse et commandes"]
     B --> D["Données : PostgreSQL"]
+
 ```
+
+Ce schéma donne une vue générale des composants de la boutique.
 
 | Tiers | Composant | Service Kubernetes | Port du Service | Port du conteneur | Rôle |
 |---|---|---|---:|---:|---|
@@ -161,7 +164,7 @@ Pour chaque Pod `ui`, choisissez une **demande CPU (`requests`) entre 10 et 25 %
 
 **Résultat attendu :** les six composants sont prêts et PostgreSQL utilise le volume persistant.
 
-Complétez progressivement **uniquement les tâches commentées dans [deployer.sh](deployer.sh)** avec vos commandes de déploiement validées. Le Secret, les tests fonctionnels, la charge et le HPA restent hors du script. Ne lancez le script complet qu’à la fin de l’étape 2.
+Complétez progressivement **uniquement les tâches commentées dans [deployer.sh](deployer.sh)** avec vos commandes de déploiement validées. La création du Secret, les tests fonctionnels, la charge et le HPA restent hors du script. Ne lancez le script complet qu’à la fin de l’étape 2.
 
 ### 2. Écrire l’Ingress et vérifier le réseau
 
@@ -211,7 +214,7 @@ Dans `configuration/ui-configmap.yaml`, choisissez un autre thème parmi `defaul
 
 ### 5. Comparer sans et avec autoscaling
 
-Comparez **un Pod fixe**, puis **le HPA**, avec la charge CPU fournie pour `ui`.
+Pour préparer le Black Friday, comparez **un Pod fixe**, puis **le HPA**. Le script fourni sollicite le CPU de `ui` via **`ui:8081/utility/stress/{iterations}`**. Il ne teste pas toute la chaîne d’achat.
 
 Utilisez `charge/charge-ui-job.yaml` et `charge/test.js`.
 
