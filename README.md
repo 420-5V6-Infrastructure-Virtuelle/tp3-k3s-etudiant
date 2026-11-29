@@ -142,34 +142,6 @@ Suivez les sept étapes dans l’ordre :
 
 ### 1. Déployer les composants et le stockage
 
-Lisez les commentaires et remplacez les `A_COMPLETER` par les valeurs demandées. Pour chaque fichier, faites un dry-run serveur, appliquez-le et vérifiez le résultat. Attendez le `rollout status` des Deployments et du StatefulSet avant de poursuivre.
-
-**Namespace et identifiants**
-
-Créez le namespace avec `namespace.yaml`, puis le Secret attendu par PostgreSQL et `orders`. Gardez ce Secret et ses valeurs pendant tous les essais; ne les mettez pas dans les fichiers à remettre.
-
-**Stockage PostgreSQL**
-
-Complétez `manifestes/postgresql-pvc-service-statefulset.yaml` : **1 Gi**, classe **`local-path`**, mode d’accès adapté au volume local et montage cohérent avec `PGDATA`. Le PVC doit être `Bound` et le Pod prêt avant de déployer le backend.
-
-**Backend**
-
-Déployez dans cet ordre : **`catalog`, `carts`, `orders`, `checkout`**. Pour chaque composant, appliquez d’abord son ConfigMap, puis son fichier Deployment/Service. Les ConfigMaps indiquent leur namespace; appliquez les autres fichiers avec **`-n tp3-boutique`**.
-
-Complétez les références au Secret dans `orders` et l’adresse du Service des commandes dans le ConfigMap `checkout`.
-
-**Interface**
-
-Pour chaque Pod `ui`, choisissez une **demande CPU (`requests`) entre 10 et 25 % d’un cœur CPU**, avec une **limite (`limits`) entre 30 et 50 % d’un cœur CPU**. Traduisez ces pourcentages en valeurs CPU valides pour Kubernetes.
-
-**Résultat attendu :** les six composants sont prêts et PostgreSQL utilise le volume persistant.
-
-Complétez progressivement **uniquement les tâches commentées dans [deployer.sh](deployer.sh)** avec vos commandes de déploiement validées. La création du Secret, les tests fonctionnels, la charge et le HPA restent hors du script. Ne lancez le script complet qu’à la fin de l’étape 2.
-
-### 1. Déployer les composants et le stockage — variante pas à pas
-
-*Version à comparer au point 1 ci-dessus : il s’agit de la même étape.*
-
 #### 1.1. Créer le namespace
 
 Créez le namespace à partir du fichier `namespace.yaml`.
@@ -253,7 +225,7 @@ Les six composants doivent être prêts sur les workers.
 kubectl get deployments,statefulsets,pods,pvc -n tp3-boutique -o wide
 ```
 
-Ajoutez vos commandes de déploiement validées aux emplacements `TODO` correspondants dans `deployer.sh`, en suivant uniquement ses commentaires. Ne recopiez pas les commandes de diagnostic ni la création du Secret.
+Ajoutez vos commandes de déploiement validées aux emplacements `TODO` de `deployer.sh` portant les mêmes numéros que les sous-étapes du TP. Ne recopiez pas les commandes de diagnostic ni la création du Secret.
 
 **Ne lancez pas encore le script complet** : sa partie Ingress sera complétée à l’étape 2.
 
@@ -278,6 +250,48 @@ bash deployer.sh
 ```
 
 Vérifiez que la boutique reste accessible après l’exécution du script.
+
+### 2. Écrire l’Ingress et vérifier le réseau — variante pas à pas
+
+*Version à comparer au point 2 ci-dessus : il s’agit de la même étape.*
+
+#### 2.1. Rédiger le manifeste Ingress
+
+Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences suivantes :
+
+- nom de l’objet : **`boutique`**;
+- classe Ingress : **`traefik`**;
+- nom du site : **`boutique.blackfriday.test`**;
+- chemin : **`/` et ses sous-chemins**;
+- destination : Service **`ui`**, port **`8081`**.
+
+#### 2.2. Valider et appliquer l’Ingress
+
+1. Testez le manifeste avec un **dry-run serveur** pour repérer les erreurs.
+2. Si la validation réussit, appliquez-le dans **`tp3-boutique`**.
+3. Vérifiez que l’Ingress créé indique le nom du site et le Service attendus.
+
+#### 2.3. Accéder à la boutique
+
+1. Dans le fichier `hosts` du poste où vous utilisez le navigateur, associez **`boutique.blackfriday.test`** à une IP de nœud permettant de joindre Traefik.
+2. Ouvrez **`http://boutique.blackfriday.test`** et vérifiez que le catalogue s’affiche.
+3. Passez une commande et **conservez son Order ID pour l’étape 4**.
+
+#### 2.4. Vérifier les communications internes
+
+Créez un Pod temporaire avec l’image **`nicolaka/netshoot`** dans **`tp3-boutique`**. Depuis ce Pod :
+
+1. Vérifiez que le nom **`catalog`** se résout vers l’IP de son Service.
+2. Vérifiez que **`http://catalog:80/health`** répond **HTTP 200**.
+
+Supprimez le Pod de diagnostic après ces vérifications.
+
+#### 2.5. Compléter et exécuter le script
+
+1. Complétez les blocs **2.2** (validation et application de l’Ingress) et **2.5** (bilan des ressources) dans `deployer.sh`.
+2. Une fois tous les `TODO` complétés, retirez les deux lignes de protection indiquées dans le squelette.
+3. Exécutez le script depuis le dossier du projet.
+4. Vérifiez que les composants sont prêts et que la boutique reste accessible.
 
 ### 3. Modifier la configuration et les réplicas
 

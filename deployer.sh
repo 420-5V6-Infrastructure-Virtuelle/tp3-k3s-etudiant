@@ -1,57 +1,60 @@
 #!/usr/bin/env bash
 # Exécuter depuis le dossier du projet : bash deployer.sh
-# Prérequis : bon contexte kubectl; namespace et Secret orders-db déjà créés.
-# But : déployer les fichiers demandés, sans supprimer les ressources ni les données.
-# Complétez seulement les six emplacements TODO ci-dessous avec vos commandes validées.
-# Conservez les commandes déjà fournies, sauf le bloc de protection indiqué plus bas.
-# N'ajoutez pas de nouvelle étape ni d'application globale d'un dossier.
+# Les numéros ci-dessous correspondent aux sous-étapes du TP.
+# Compléter uniquement les six TODO avec vos commandes de déploiement validées.
+# Conserver les commandes fournies, sauf le bloc de protection indiqué plus bas.
+# Appliquer chaque fichier séparément; ne pas appliquer un dossier entier.
 set -eu
 
-# Travailler dans le dossier contenant ce script : commande fournie, à conserver.
+# Commande fournie : travailler dans le dossier du script.
 cd -- "$(dirname -- "$0")"
 
-# BLOC DE PROTECTION : compléter progressivement pendant les étapes 1 et 2 du TP.
-# Après l'Ingress fonctionnel et tous les TODO complétés, retirer seulement
-# les deux lignes echo et exit suivantes pour permettre le premier lancement.
+# TP 1.6 : compléter progressivement les blocs liés aux points 1.1 à 1.5.
+# TP 2.5 : une fois l'Ingress fonctionnel et tous les TODO complétés,
+# retirer les deux lignes echo et exit suivantes avant le premier lancement.
 echo "Squelette à compléter avant utilisation."
 exit 1
 
-# 1. Namespace : appliquer uniquement namespace.yaml, sans -n.
-# TODO : ajouter la commande kubectl apply de ce fichier fourni.
+# TP 1.1 — Créer le namespace.
+# Fichier : namespace.yaml, sans -n.
+# TODO : ajouter son kubectl apply.
 
-# Secret : commande fournie, à conserver. Vérifier sa présence sans afficher ses valeurs.
-# Le Secret se crée manuellement avant le script; ne pas ajouter sa création ici.
+# TP 1.2 — Secret déjà créé manuellement : commande fournie à conserver.
+# Vérifier uniquement sa présence; ne pas ajouter sa création ni afficher ses valeurs.
 kubectl get secret orders-db -n tp3-boutique >/dev/null
 
-# 2. Configuration : cinq fichiers, chacun testé puis appliqué sans -n :
-# configuration/catalog-configmap.yaml, configuration/carts-configmap.yaml,
-# configuration/orders-configmap.yaml, configuration/checkout-configmap.yaml,
-# configuration/ui-configmap.yaml.
-# TODO : ajouter un dry-run serveur puis un apply pour chaque fichier, un à la fois.
-
-# 3. PostgreSQL : manifestes/postgresql-pvc-service-statefulset.yaml.
-# Le fichier crée le PVC initial; les exécutions suivantes réutilisent ce volume.
+# TP 1.3 — Déployer PostgreSQL et le stockage.
+# Fichier : manifestes/postgresql-pvc-service-statefulset.yaml.
+# Le PVC est créé initialement, puis réutilisé sans suppression.
 # TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique,
-# puis le rollout status du StatefulSet orders-postgresql (délai maximal 300s).
+# puis le rollout status du StatefulSet orders-postgresql (300s).
 
-# 4. Backend : ces quatre fichiers, dans l'ordre, chacun déployé séparément :
-# manifestes/catalog-deployment-service.yaml, manifestes/carts-deployment-service.yaml,
-# manifestes/orders-deployment-service.yaml, manifestes/checkout-deployment-service.yaml.
-# TODO : pour chaque fichier, ajouter le dry-run serveur, l'apply avec -n tp3-boutique,
-# puis le rollout status de son Deployment : catalog, carts, orders ou checkout (300s).
+# TP 1.4 — Déployer le backend, un composant à la fois :
+# catalog, carts, orders, checkout.
+# Pour chaque composant, les fichiers sont :
+# configuration/COMPOSANT-configmap.yaml, sans -n;
+# manifestes/COMPOSANT-deployment-service.yaml, avec -n tp3-boutique.
+# TODO : pour chaque composant, ajouter dry-run puis apply du ConfigMap,
+# puis dry-run et apply du fichier Deployment/Service,
+# puis rollout status de son Deployment (300s), avant de passer au suivant.
 
-# 5. Interface : manifestes/ui-deployment-service.yaml.
-# TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique,
-# puis le rollout status du Deployment ui (300s).
+# TP 1.5 — Déployer l'interface.
+# Fichiers : configuration/ui-configmap.yaml, sans -n;
+# manifestes/ui-deployment-service.yaml, avec -n tp3-boutique.
+# TODO : ajouter dry-run puis apply du ConfigMap,
+# puis dry-run et apply du fichier Deployment/Service,
+# puis rollout status du Deployment ui (300s).
 
-# 6. Accès Web : manifestes/ui-ingress.yaml.
-# TODO : ajouter le dry-run serveur et l'apply avec -n tp3-boutique,
-# puis un kubectl get affichant deployments, statefulsets, pods, services, ingresses et pvc
-# dans tp3-boutique. Ce bilan ne remplace pas les tests fonctionnels manuels.
+# TP 2.2 — Déployer l'Ingress rédigé au point 2.1.
+# Fichier : manifestes/ui-ingress.yaml.
+# TODO : ajouter le dry-run serveur puis l'apply avec -n tp3-boutique.
 
-# FIN DU PÉRIMÈTRE : ne pas ajouter d'autres commandes après ces tâches.
-# Garder hors du script : création/rotation du Secret, suppression de ressources,
-# modification des réplicas avec scale, restart, incident, curl, port-forward,
-# tests de persistance et outils de charge/ (ConfigMap k6 et Job).
-# Ne pas appliquer manifestes/ui-hpa.yaml ni manifestes/incident-corrige-service.yaml ici.
-# Le HPA s'applique séparément à l'étape 5 du TP, puis après la validation finale.
+# TP 2.5 — Afficher le bilan du script.
+# TODO : ajouter un kubectl get des deployments, statefulsets, pods,
+# services, ingresses et pvc dans tp3-boutique.
+
+# Hors script : tests des points 2.3 et 2.4, création du Secret (1.2),
+# bilan manuel du point 1.6, changements de configuration/réplicas (3),
+# test de persistance (4), charge/HPA (5) et injection d'incident (6).
+# Ne pas supprimer de ressources ni appliquer ui-hpa.yaml ou incident-corrige-service.yaml ici.
+# TP 7 : rejouer ce même script après retrait temporaire du HPA; ne pas ajouter d'étape.
