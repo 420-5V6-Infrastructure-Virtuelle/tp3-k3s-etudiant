@@ -33,9 +33,6 @@ Le script complété se trouve à la racine : `deployer.sh`. Ne recopiez pas son
 - Création initiale du namespace et du Secret :
 - Dossier depuis lequel lancer `bash deployer.sh` :
 - Moment où appliquer le HPA, séparément :
-- Résultat de la réexécution finale après retrait temporaire du HPA :
-- Accès Web, Order ID conservé et noms du PVC/PV avant/après :
-- HPA rétabli et mesure CPU visible :
 
 ## Configuration des essais
 
@@ -52,4 +49,4 @@ Le script complété se trouve à la racine : `deployer.sh`. Ne recopiez pas son
 
 ## Éléments incomplets, s’il y en a
 
-Indiquez la partie concernée, les fichiers ou preuves manquants, le résultat obtenu et la dernière vérification effectuée. Si tout est terminé, indiquez-le.
+Indiquez la partie concernée, les fichiers ou résultats manquants, le résultat obtenu et la dernière vérification effectuée. Si tout est terminé, indiquez-le.
