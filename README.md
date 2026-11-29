@@ -231,28 +231,6 @@ Ajoutez vos commandes de déploiement validées aux emplacements `TODO` de `depl
 
 ### 2. Écrire l’Ingress et vérifier le réseau
 
-Rédigez `manifestes/ui-ingress.yaml` :
-
-- Nom de l’objet (`metadata.name`) : **`boutique`**.
-- Classe **`traefik`**, nom du site (`spec.rules.host`) : **`boutique.blackfriday.test`**.
-- Chemin **`/`** et ses sous-chemins.
-- Destination : Service **`ui`**, port **`8081`**.
-
-Associez le nom du site à l’IP d’entrée de Traefik. Ouvrez la boutique, affichez le catalogue et passez une commande. **Conservez son Order ID pour l’étape 4.**
-
-Ajoutez la validation et l’application de l’Ingress dans `deployer.sh`. Après avoir confirmé l’accès à la boutique, supprimez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez le script complété pour la première fois.
-
-```bash
-# Vérifier le déploiement regroupé dans le script.
-bash deployer.sh
-```
-
-Vérifiez que la boutique reste accessible après l’exécution du script.
-
-### 2. Écrire l’Ingress et vérifier le réseau — variante pas à pas
-
-*Version à comparer au point 2 ci-dessus : il s’agit de la même étape.*
-
 #### 2.1. Rédiger le manifeste Ingress
 
 Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences suivantes :
@@ -284,20 +262,34 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 ### 3. Modifier la configuration et les réplicas
 
-**Thème de la boutique**
+#### 3.1. Modifier le thème dans le ConfigMap
 
-Dans `configuration/ui-configmap.yaml`, choisissez un autre thème parmi `default`, `green`, `orange` et `teal`.
+1. Ouvrez `configuration/ui-configmap.yaml` et repérez le paramètre du thème.
+2. Choisissez un thème différent parmi `default`, `green`, `orange` et `teal`.
+3. Validez le fichier avec un **dry-run serveur**, puis appliquez-le.
 
-1. Appliquez le ConfigMap seul et observez la page.
-2. Demandez au Deployment de remplacer ses Pods, attendez qu’ils soient prêts et vérifiez le nouveau thème.
-3. Vérifiez que le nouveau thème s’affiche avec la même référence d’image. Conservez le thème choisi dans le ConfigMap final.
+#### 3.2. Vérifier la prise en compte du thème
 
-**Réplicas de `ui`, avant le HPA**
+1. Actualisez la boutique et observez si le thème a changé.
+2. Demandez au Deployment `ui` de remplacer ses Pods, sans modifier l’image.
+3. Attendez la fin du `rollout status`, puis actualisez la boutique.
+4. Vérifiez que le nouveau thème s’affiche. Gardez cette valeur dans le ConfigMap final.
 
-1. Avec une commande impérative, passez à **deux Pods prêts**.
-2. Comparez leurs IP aux destinations du Service dans ses EndpointSlices.
-3. Supprimez un Pod et vérifiez son remplacement : deux Pods doivent redevenir prêts, sans modifier le Service.
-4. Revenez à **un seul réplica prêt** avant les essais de charge.
+#### 3.3. Passer à deux réplicas
+
+1. Avec une commande impérative, demandez **deux réplicas** pour le Deployment `ui`.
+2. Vérifiez que les deux Pods sont prêts et repérez leurs adresses IP.
+3. Comparez ces adresses aux destinations du Service `ui` dans ses EndpointSlices.
+
+#### 3.4. Vérifier le remplacement d’un Pod
+
+1. Supprimez **un seul** des deux Pods `ui`.
+2. Attendez qu’un Pod de remplacement soit prêt.
+3. Vérifiez qu’il y a de nouveau deux Pods prêts et que les EndpointSlices reflètent leurs adresses IP, sans modifier le Service.
+
+#### 3.5. Revenir à un réplica
+
+Ramenez le Deployment `ui` à **un seul réplica prêt** avant de passer aux essais suivants.
 
 ### 4. Vérifier la persistance
 
