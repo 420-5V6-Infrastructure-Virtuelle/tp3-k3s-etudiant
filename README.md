@@ -240,9 +240,7 @@ Rédigez `manifestes/ui-ingress.yaml` :
 
 Associez le nom du site à l’IP d’entrée de Traefik. Ouvrez la boutique, affichez le catalogue et passez une commande. **Conservez son Order ID pour l’étape 4.**
 
-Depuis un Pod temporaire `nicolaka/netshoot`, vérifiez la résolution DNS de `catalog` et une réponse **HTTP 200** à **`http://catalog:80/health`**. Supprimez ensuite le Pod de diagnostic.
-
-Ajoutez la validation et l’application de l’Ingress dans `deployer.sh`. Après avoir confirmé l’accès à la boutique, retirez le bloc de protection du squelette et lancez le script complété pour la première fois.
+Ajoutez la validation et l’application de l’Ingress dans `deployer.sh`. Après avoir confirmé l’accès à la boutique, supprimez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez le script complété pour la première fois.
 
 ```bash
 # Vérifier le déploiement regroupé dans le script.
@@ -277,19 +275,10 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 2. Ouvrez **`http://boutique.blackfriday.test`** et vérifiez que le catalogue s’affiche.
 3. Passez une commande et **conservez son Order ID pour l’étape 4**.
 
-#### 2.4. Vérifier les communications internes
+#### 2.4. Compléter et exécuter le script
 
-Créez un Pod temporaire avec l’image **`nicolaka/netshoot`** dans **`tp3-boutique`**. Depuis ce Pod :
-
-1. Vérifiez que le nom **`catalog`** se résout vers l’IP de son Service.
-2. Vérifiez que **`http://catalog:80/health`** répond **HTTP 200**.
-
-Supprimez le Pod de diagnostic après ces vérifications.
-
-#### 2.5. Compléter et exécuter le script
-
-1. Complétez les blocs **2.2** (validation et application de l’Ingress) et **2.5** (bilan des ressources) dans `deployer.sh`.
-2. Une fois tous les `TODO` complétés, retirez les deux lignes de protection indiquées dans le squelette.
+1. Complétez les blocs **2.2** (validation et application de l’Ingress) et **2.4** (bilan des ressources) dans `deployer.sh`.
+2. Lorsque le script est complété, supprimez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1` qui empêchent son exécution.
 3. Exécutez le script depuis le dossier du projet.
 4. Vérifiez que les composants sont prêts et que la boutique reste accessible.
 
@@ -437,7 +426,7 @@ Indiquez les éléments incomplets dans `reproduction.md`. Conservez votre dépl
 | Critère | Points sur 100 |
 |---|---:|
 | Déploiement et vérifications | 15 |
-| Réseau, DNS et accès par Ingress | 15 |
+| Réseau et accès par Ingress | 15 |
 | Modification de configuration et gestion des réplicas | 15 |
 | Stockage et persistance | 20 |
 | Ressources, HPA et charge | 20 |

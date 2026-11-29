@@ -2,7 +2,7 @@
 # Exécuter depuis le dossier du projet : bash deployer.sh
 # Les numéros ci-dessous correspondent aux sous-étapes du TP.
 # Compléter uniquement les six TODO avec vos commandes de déploiement validées.
-# Conserver les commandes fournies, sauf le bloc de protection indiqué plus bas.
+# Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
 # Appliquer chaque fichier séparément; ne pas appliquer un dossier entier.
 set -eu
 
@@ -10,8 +10,11 @@ set -eu
 cd -- "$(dirname -- "$0")"
 
 # TP 1.6 : compléter progressivement les blocs liés aux points 1.1 à 1.5.
-# TP 2.5 : une fois l'Ingress fonctionnel et tous les TODO complétés,
-# retirer les deux lignes echo et exit suivantes avant le premier lancement.
+# TP 2.4 : lorsque l'Ingress fonctionne et que tous les TODO sont complétés,
+# supprimer uniquement ces deux lignes, qui empêchent l'exécution du script :
+# echo "Squelette à compléter avant utilisation."
+# exit 1
+# Ci-dessous, echo affiche le message et exit 1 arrête immédiatement le script.
 echo "Squelette à compléter avant utilisation."
 exit 1
 
@@ -49,11 +52,11 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 # Fichier : manifestes/ui-ingress.yaml.
 # TODO : ajouter le dry-run serveur puis l'apply avec -n tp3-boutique.
 
-# TP 2.5 — Afficher le bilan du script.
+# TP 2.4 — Afficher le bilan du script.
 # TODO : ajouter un kubectl get des deployments, statefulsets, pods,
 # services, ingresses et pvc dans tp3-boutique.
 
-# Hors script : tests des points 2.3 et 2.4, création du Secret (1.2),
+# Hors script : tests du point 2.3, création du Secret (1.2),
 # bilan manuel du point 1.6, changements de configuration/réplicas (3),
 # test de persistance (4), charge/HPA (5) et injection d'incident (6).
 # Ne pas supprimer de ressources ni appliquer ui-hpa.yaml ou incident-corrige-service.yaml ici.
