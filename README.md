@@ -102,12 +102,12 @@ Ce schéma donne une vue générale. Votre schéma de remise devra préciser les
 
 | Tiers | Composant | Service Kubernetes | Port du Service | Port du conteneur | Rôle |
 |---|---|---|---:|---:|---|
-| Présentation | Interface Web | `ui` | 8081 | 8080 | Sert les pages et appelle le backend. |
-| Traitement | Catalogue | `catalog` | 80 | 8080 | Fournit les articles. |
-| Traitement | Panier | `carts` | 80 | 8080 | Conserve le contenu des paniers en mémoire. |
-| Traitement | Caisse | `checkout` | 80 | 8080 | Prépare l’achat et demande son enregistrement à `orders`. |
-| Traitement | Commandes | `orders` | 80 | 8080 | Enregistre et relit les commandes dans PostgreSQL. |
-| Données | PostgreSQL | `orders-postgresql` | 5432 | 5432 | Conserve les commandes sur le volume associé au PVC `orders-data`. |
+| Présentation (Frontend) | Interface Web | `ui` | 8081 | 8080 | Sert les pages et appelle le backend. |
+| Traitement (Backend) | Catalogue | `catalog` | 80 | 8080 | Fournit les articles. |
+| Traitement (Backend) | Panier | `carts` | 80 | 8080 | Conserve le contenu des paniers en mémoire. |
+| Traitement (Backend) | Caisse | `checkout` | 80 | 8080 | Prépare l’achat et demande son enregistrement à `orders`. |
+| Traitement (Backend) | Commandes | `orders` | 80 | 8080 | Enregistre et relit les commandes dans PostgreSQL. |
+| Données (Database) | PostgreSQL | `orders-postgresql` | 5432 | 5432 | Conserve les commandes sur le volume associé au PVC `orders-data`. |
 
 Le catalogue, le panier et l’état de la caisse fonctionnent en mémoire. **La preuve de persistance porte sur une commande enregistrée par `orders` dans PostgreSQL.** Il y aura des tests de mise à l’échelle (autoscaling) seulement sur le composant **`ui`**.
 
