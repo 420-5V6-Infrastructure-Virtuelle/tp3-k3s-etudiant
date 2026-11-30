@@ -60,4 +60,4 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 # bilan manuel du point 1.6, changements de configuration/réplicas (3),
 # test de persistance (4), charge/HPA (5) et injection d'incident (6).
 # Ne pas supprimer de ressources ni appliquer ui-hpa.yaml ou incident-corrige-service.yaml ici.
-# TP 7 : rejouer ce même script après retrait temporaire du HPA; ne pas ajouter d'étape.
+# Point 7 temporairement suspendu : aucune réexécution finale à ajouter.

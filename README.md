@@ -122,21 +122,27 @@ Ce schéma donne une vue générale des composants de la boutique.
 | `manifestes/ui-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Choisir les ressources CPU dans les bornes demandées.</span> |
 | `manifestes/checkout-deployment-service.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Lire le fichier et vérifier le lien avec son ConfigMap.</span> |
 | `manifestes/ui-ingress.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger l’Ingress selon les exigences de l’étape 2.</span> |
+| `configuration-replicas.sh` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les commandes des points 3 et 4.</span> |
 | `manifestes/ui-hpa.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger le HPA selon les exigences de l’étape 5.</span> |
 | `charge/test.js`, `charge/charge-ui-job.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Utiliser la même charge dans les deux essais.</span> |
+
+<!-- Fichier de l’étape 6 suspendue, non exigé pour la remise actuelle.
 | `manifestes/incident-corrige-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier à l’étape 6** — Reprendre le manifeste d’incident fourni et enregistrer sa correction.</span> |
+-->
 
 ### Méthode à suivre
 
-Suivez les sept étapes dans l’ordre :
+Suivez les cinq étapes dans l’ordre :
 
 1. **Déployer** la base de données, le backend et l’interface.
 2. **Publier** la boutique avec un Ingress et vérifier les accès réseau.
 3. **Modifier** la configuration et observer le remplacement des Pods.
 4. **Vérifier** qu’une commande reste enregistrée après le remplacement de PostgreSQL.
-5. **Comparer** le comportement de l’interface sous charge, sans puis avec HPA.
+5. **Comparer** le comportement de l’interface sous charge, sans puis avec un **HPA (Horizontal Pod Autoscaler)**, qui ajuste automatiquement le nombre de Pods.
+<!-- Étapes suspendues.
 6. **Diagnostiquer et corriger** un incident fourni par l’enseignant.
 7. **Rejouer** votre script de déploiement et confirmer que les données sont conservées.
+-->
 
 ## Travail à réaliser
 
@@ -262,6 +268,8 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 ### 3. Modifier la configuration et les réplicas
 
+Complétez les blocs **3.1 à 3.5** de [configuration-replicas.sh](configuration-replicas.sh) avec les commandes de ce point. Les pauses déjà fournies permettent d’observer les résultats pendant l’exécution. Ces commandes restent séparées de `deployer.sh`.
+
 #### 3.1. Modifier le thème dans le ConfigMap
 
 1. Ouvrez `configuration/ui-configmap.yaml` et repérez le paramètre du thème.
@@ -293,39 +301,78 @@ Ramenez le Deployment `ui` à **un seul réplica prêt** avant de passer aux ess
 
 ### 4. Vérifier la persistance
 
-1. Retrouvez l’Order ID de l’étape 2 par **`GET /orders`**. Un port-forward vers le Service `orders` est possible.
-2. Relevez le nom et l’UID du Pod PostgreSQL, ainsi que les noms du PVC et du PV.
-3. Supprimez **seulement le Pod PostgreSQL**, puis attendez son remplaçant prêt.
-4. Retrouvez la même commande par l’API : l’UID du Pod doit changer, mais le PVC et le PV doivent rester identiques.
+Complétez aussi les blocs **4.1 à 4.5** de `configuration-replicas.sh`. Le port-forward se lance dans un autre terminal, qui reste ouvert pendant l’exécution du script.
+
+1. Faites un **port-forward `18081:80`** vers le Service `orders`, dans `tp3-boutique`.
+2. Gardez ce terminal ouvert.
+3. Dans un deuxième terminal sur la même machine, consultez les commandes enregistrées :
+
+```bash
+# Consulter les commandes enregistrées.
+curl -fsS http://127.0.0.1:18081/orders
+```
+
+Retrouvez l’**Order ID** conservé à l’étape 2. Vous pouvez aussi consulter cette adresse dans un navigateur sur la même machine.
+
+4. Supprimez **uniquement le Pod PostgreSQL**, sans toucher au PVC.
+5. Attendez que le Pod de remplacement soit prêt, puis relancez la même requête `curl`. Vérifiez que le **même Order ID** est toujours présent.
 
 ### 5. Comparer sans et avec autoscaling
 
-Pour préparer le Black Friday, comparez **un Pod fixe**, puis **le HPA**. Le script fourni sollicite le CPU de `ui` via **`ui:8081/utility/stress/{iterations}`**. Il ne teste pas toute la chaîne d’achat.
+Vous allez exécuter **deux fois la même charge** sur `ui` : d’abord avec un Pod fixe, puis avec un **HPA (Horizontal Pod Autoscaler)**.
 
-Utilisez `charge/charge-ui-job.yaml` et `charge/test.js`.
+**Gardez les mêmes images, ressources CPU/mémoire et fichiers de charge pour les deux essais.** Si vous changez un réglage, recommencez les deux essais.
 
-Créez le ConfigMap **`charge-ui-script`** dans `tp3-boutique`, à partir de `charge/test.js`. La clé du fichier doit être **`test.js`**. **Gardez les mêmes images, ressources par Pod, script, durée et paramètres du Job pour les deux essais.** Si vous changez un réglage, recommencez les deux essais.
+#### 5.1. Préparer la charge
 
-**Essai 1 — Sans HPA**
+Le script `charge/test.js` génère les requêtes avec **k6**. Le fichier `charge/charge-ui-job.yaml` crée le Job **`charge-ui`**, qui exécute ce script pendant environ **trois minutes**.
 
-Avec un seul Pod `ui` prêt et aucun HPA, relevez le CPU au repos. Lancez le Job et observez le CPU et les Pods prêts. Sauvegardez les journaux dans **`resultats/sans-hpa.txt`**, puis supprimez le Job terminé.
+Créez le ConfigMap qui transmet le script au Job, depuis le dossier du projet :
 
-**HPA à écrire dans `manifestes/ui-hpa.yaml`**
+```bash
+# Créer le ConfigMap contenant le fichier test.js.
+kubectl create configmap charge-ui-script -n tp3-boutique --from-file=test.js=charge/test.js
+```
 
-- Nom du HPA (`metadata.name`) : **`ui`**.
-- Deployment ciblé : **`ui`**, dans le namespace du TP.
-- Minimum **1**, maximum **4** réplicas.
-- Cible CPU : **60 % de la request**.
-- Diminution : stabilisation de **90 secondes**, puis au plus **un Pod par période de 45 secondes**.
+Vérifiez que le ConfigMap `charge-ui-script` existe et contient la clé `test.js`.
 
-**Essai 2 — Avec HPA**
+Utilisez **deux terminaux** : le premier pour lancer le Job, le second pour observer les ressources pendant la charge.
 
-Appliquez le HPA. Attendez un réplica prêt, le CPU au repos et une mesure connue dans `TARGETS`. **Lancez le suivi du HPA avant le Job**, puis reprenez le même scénario. Sauvegardez les journaux dans **`resultats/avec-hpa.txt`** et supprimez le Job terminé.
+#### 5.2. Premier essai : sans HPA
 
-Observez le nombre de Pods pendant et après la charge. **Ne forcez pas les réplicas pendant que le HPA pilote `ui`.**
+1. Commencez avec **un seul Pod `ui` prêt**, sans appliquer le HPA.
+2. Dans le second terminal, relevez le CPU au repos, puis observez le CPU et les Pods pendant l’essai.
+3. Dans le premier terminal, validez puis appliquez `charge/charge-ui-job.yaml` dans `tp3-boutique`.
+4. À la fin du Job, sauvegardez ses journaux complets dans **`resultats/sans-hpa.txt`**.
+5. Supprimez le Job terminé pour pouvoir le recréer au second essai.
 
-Atteindre quatre Pods n’est pas une obligation. Si le Job affiche `Failed`, consultez ses journaux pour identifier la cause.
+Sans HPA, le Deployment doit rester à un réplica pendant la charge.
 
+#### 5.3. Écrire et déployer le HPA
+
+Rédigez `manifestes/ui-hpa.yaml` avec les exigences suivantes :
+
+- nom du HPA : **`ui`**;
+- cible : Deployment **`ui`**, dans `tp3-boutique`;
+- minimum **1**, maximum **4** réplicas;
+- cible CPU : **60 % de la request**;
+- diminution : stabilisation de **90 secondes**, puis au plus **un Pod par période de 45 secondes**.
+
+Validez le manifeste avec un **dry-run serveur**, puis appliquez-le.
+
+#### 5.4. Deuxième essai : avec HPA
+
+1. Attendez que `ui` ait un réplica prêt, que le CPU soit revenu au repos et que le HPA affiche une mesure connue dans **`TARGETS`**.
+2. Dans le second terminal, lancez le suivi du HPA **avant de démarrer le Job**.
+3. Dans le premier terminal, recréez le Job avec **le même fichier** `charge/charge-ui-job.yaml`. Pendant l’essai, consultez aussi le CPU et les Pods depuis ce terminal.
+4. À la fin du Job, sauvegardez ses journaux complets dans **`resultats/avec-hpa.txt`**.
+5. Supprimez le Job terminé, puis observez le retour du HPA vers son minimum si des Pods ont été ajoutés.
+
+**Ne forcez pas les réplicas et ne relancez pas les scripts des étapes précédentes pendant que le HPA pilote `ui`.** Atteindre quatre Pods n’est pas une obligation.
+
+Si un Job affiche `Failed`, consultez ses journaux pour identifier la cause.
+
+<!-- Points 6 et 7 temporairement désactivés.
 ### 6. Corriger un incident
 
 L’enseignant vous fournira un symptôme et un manifeste, accessibles aussi hors classe. Appliquez l’incident **après les essais de charge**, sur une boutique fonctionnelle.
@@ -367,6 +414,7 @@ Vérifiez que sa mesure CPU réapparaît dans `TARGETS`.
 ```bash
 kubectl get hpa ui -n tp3-boutique
 ```
+-->
 
 ## Remise
 
@@ -379,6 +427,7 @@ Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conser
 ```text
 1234567.zip
 ├── deployer.sh
+├── configuration-replicas.sh
 ├── namespace.yaml
 ├── reproduction.md
 ├── configuration/
@@ -395,8 +444,7 @@ Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conser
 │   ├── postgresql-pvc-service-statefulset.yaml
 │   ├── ui-deployment-service.yaml
 │   ├── ui-ingress.yaml
-│   ├── ui-hpa.yaml
-│   └── incident-corrige-service.yaml
+│   └── ui-hpa.yaml
 ├── charge/
 │   ├── charge-ui-job.yaml
 │   └── test.js
@@ -406,6 +454,7 @@ Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conser
 ```
 
 - **`deployer.sh`** : votre script de déploiement complété.
+- **`configuration-replicas.sh`** : les commandes des points 3 et 4, aux emplacements commentés.
 - **`reproduction.md`** : prérequis, lancement du script et instructions pour recréer le Secret, dans le fichier déjà fourni dans le dépôt. Indiquez son nom et ses clés, sans leurs valeurs.
 - **`resultats/`** : les deux journaux complets de k6 en texte.
 
@@ -417,17 +466,12 @@ Indiquez les éléments incomplets dans `reproduction.md`. Conservez votre dépl
 
 | Critère | Points sur 100 |
 |---|---:|
-| Déploiement et vérifications | 15 |
+| Déploiement et vérifications | 20 |
 | Réseau et accès par Ingress | 15 |
-| Modification de configuration et gestion des réplicas | 15 |
+| Modification de configuration et gestion des réplicas | 20 |
 | Stockage et persistance | 20 |
 | Ressources, HPA et charge | 20 |
-| Diagnostic et correction durable | 10 |
 | Organisation du projet et reproductibilité | 5 |
 | **Total** | **100** |
 
 Les critères sont évalués séparément : remettez votre projet même si une partie est incomplète.
-
-## Provenance
-
-Les images proviennent de [Retail Store Sample v1.6.3](https://github.com/aws-containers/retail-store-sample-app/releases/tag/v1.6.3). Elles sont déjà publiées; aucun service AWS n’est nécessaire. [Licence du projet d’origine](LICENSE-retail-store-sample).
