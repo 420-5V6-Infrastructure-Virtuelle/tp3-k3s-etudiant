@@ -318,9 +318,7 @@ Une fois les points 1 à 3 terminés et tous les `TODO` complétés, supprimez l
 
 ### 4. Vérifier la persistance
 
-Complétez aussi les blocs **4.3 à 4.5** de `configuration-replicas.sh`, en conservant les commandes fournies et en remplaçant les repères `#kubectl ...` par les commandes demandées. L’attente de connexion, les lectures `curl` et les pauses sont fournis. Conservez ce code.
-
-Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis suivez les étapes ci-dessous.
+Réalisez les étapes ci-dessous **manuellement dans le terminal**. Ajoutez dans `configuration-replicas.sh` **uniquement les commandes demandées aux repères `#kubectl ...`**. Les lectures `curl` sont déjà fournies : ne les recopiez pas.
 
 1. Dans un autre terminal sur la même machine, lancez la commande suivante :
 
@@ -328,17 +326,28 @@ Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à com
    # Ouvrir l’accès au Service orders pendant le test.
    kubectl port-forward -n tp3-boutique service/orders 18081:80
    ```
-2. Gardez ce terminal ouvert. Dans le terminal du projet, lancez `bash configuration-replicas.sh`. Le script attend que la connexion soit prête avant de poursuivre.
-3. Consultez les commandes affichées et retrouvez l’**Order ID** conservé à l’étape 2. Appuyez sur Entrée pour poursuivre lorsque vous l’avez retrouvé.
-4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
-5. Dans le bloc **4.5** du script, complétez les **deux commandes** pour :
 
-   - attendre que le Pod `orders-postgresql-0` soit recréé;
-   - vérifier que ce Pod est prêt avant de poursuivre.
+2. Gardez ce terminal ouvert. Réalisez la suite dans le terminal du projet, **sans lancer le script pour le moment**.
+3. Consultez les commandes enregistrées :
 
-   La requête `curl` qui suit est déjà fournie : le script affiche de nouveau les commandes enregistrées. Vérifiez que votre **Order ID est toujours présent**, puis appuyez sur Entrée pour terminer. Sa présence confirme que la commande a été conservée malgré le remplacement du Pod PostgreSQL.
+   ```bash
+   # Consulter les commandes enregistrées avant le remplacement du Pod.
+   curl -fsS http://127.0.0.1:18081/orders
+   ```
 
-À la fin du test, retournez au terminal du port-forward et arrêtez-le avec **Ctrl+C**.
+   Retrouvez l’**Order ID** conservé à l’étape 2.
+
+4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC. Inscrivez votre commande dans le bloc **4.4** du script.
+5. Attendez que le Pod `orders-postgresql-0` soit recréé, puis vérifiez qu’il est prêt. Inscrivez ces **deux commandes** dans le bloc **4.5**. Relancez ensuite la requête ci-dessous et vérifiez que le **même Order ID** est toujours présent :
+
+   ```bash
+   # Vérifier que la commande a été conservée après le remplacement du Pod.
+   curl -fsS http://127.0.0.1:18081/orders
+   ```
+
+**Une fois le point 4 terminé**, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh` pour vérifier l’enchaînement de vos commandes. Gardez le port-forward ouvert pendant cette vérification. Le script répète le test de persistance; il fait partie des fichiers remis pour la correction.
+
+À la fin, retournez au terminal du port-forward et arrêtez-le avec **Ctrl+C**.
 
 ### 5. Comparer sans et avec autoscaling
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Exécuter depuis le dossier du projet : bash configuration-replicas.sh
+# Réaliser les manipulations manuellement; lancer ce script une fois le point 4 terminé.
 # Les numéros ci-dessous correspondent au point 4 du TP.
 # Compléter uniquement les deux TODO avec les trois commandes demandées.
 # Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
