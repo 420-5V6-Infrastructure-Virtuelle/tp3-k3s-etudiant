@@ -46,108 +46,213 @@ kubectl rollout status statefulset/orders-postgresql -n tp3-boutique-enseignant 
 
 
 
-# TP 1.4 — Déployer le backend, un composant à la fois :
-# 20 commandes kubectl à ajouter : 5 par composant.
-# catalog, carts, orders, checkout.
-# Pour chaque composant, les fichiers sont :
-# configuration/COMPOSANT-configmap.yaml, sans -n;
-# manifestes/COMPOSANT-deployment-service.yaml, avec -n tp3-boutique.
-# TODO : pour chaque composant, ajouter dry-run puis apply du ConfigMap,
-# puis dry-run et apply du fichier Deployment/Service,
-# puis rollout status de son Deployment (300s), avant de passer au suivant.
+# TP 1.4 — Déployer le backend, un composant à la fois.
+# TODO : inscrire les 16 commandes demandées : 4 par composant.
+# Les commandes rollout status sont fournies.
+
+# Composant : catalog
+# ConfigMap : configuration/catalog-configmap.yaml, sans -n.
+# Deployment/Service : manifestes/catalog-deployment-service.yaml, avec -n tp3-boutique.
+
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
+
+
+# Appliquer le manifeste du ConfigMap.
+
+
+# Tester le manifeste Deployment/Service avec un dry-run serveur.
+
+
+# Appliquer le manifeste Deployment/Service.
+
+
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
+
+
+# Composant : carts
+# ConfigMap : configuration/carts-configmap.yaml, sans -n.
+# Deployment/Service : manifestes/carts-deployment-service.yaml, avec -n tp3-boutique.
+
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
+
+
+# Appliquer le manifeste du ConfigMap.
+
+
+# Tester le manifeste Deployment/Service avec un dry-run serveur.
+
+
+# Appliquer le manifeste Deployment/Service.
+
+
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
 
 
 
-# TP 1.5 — Déployer l'interface.
-# 5 commandes kubectl à ajouter.
-# Fichiers : configuration/ui-configmap.yaml, sans -n;
-# manifestes/ui-deployment-service.yaml, avec -n tp3-boutique.
-# TODO : ajouter dry-run puis apply du ConfigMap,
-# puis dry-run et apply du fichier Deployment/Service,
-# puis rollout status du Deployment ui (300s).
+# Composant : orders
+# ConfigMap : configuration/orders-configmap.yaml, sans -n.
+# Deployment/Service : manifestes/orders-deployment-service.yaml, avec -n tp3-boutique.
+
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
+
+
+# Appliquer le manifeste du ConfigMap.
+
+
+# Tester le manifeste Deployment/Service avec un dry-run serveur.
+
+
+# Appliquer le manifeste Deployment/Service.
+
+
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
 
 
 
-# TP 2.2 — Déployer l'Ingress rédigé au point 2.1.
-# 2 commandes kubectl à ajouter.
-# Fichier : manifestes/ui-ingress.yaml.
-# TODO : ajouter le dry-run serveur puis l'apply avec -n tp3-boutique.
+# Composant : checkout
+# ConfigMap : configuration/checkout-configmap.yaml, sans -n.
+# Deployment/Service : manifestes/checkout-deployment-service.yaml, avec -n tp3-boutique.
 
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
+
+
+# Appliquer le manifeste du ConfigMap.
+
+
+# Tester le manifeste Deployment/Service avec un dry-run serveur.
+
+
+# Appliquer le manifeste Deployment/Service.
+
+
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+
+
+
+# TP 1.5 — Déployer l’interface.
+# TODO : inscrire les 4 commandes demandées; le rollout status est fourni.
+
+# Composant : ui
+# ConfigMap : configuration/ui-configmap.yaml, sans -n.
+# Deployment/Service : manifestes/ui-deployment-service.yaml, avec -n tp3-boutique.
+
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
+
+
+# Appliquer le manifeste du ConfigMap.
+
+
+# Tester le manifeste Deployment/Service avec un dry-run serveur.
+
+
+# Appliquer le manifeste Deployment/Service.
+
+
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+
+
+
+# TP 2.2 — Déployer l’Ingress rédigé au point 2.1.
+# Fichier : manifestes/ui-ingress.yaml, avec -n tp3-boutique.
+# TODO : inscrire les 2 commandes demandées.
+
+# Tester le manifeste Ingress avec un dry-run serveur.
+
+
+# Appliquer le manifeste Ingress.
 
 
 # TP 2.4 — Afficher le bilan du script.
-# 1 commande kubectl à ajouter.
-# TODO : ajouter un kubectl get des deployments, statefulsets, pods,
-# services, ingresses et pvc dans tp3-boutique.
+# TODO : inscrire 1 commande dans tp3-boutique.
 
+# Afficher les Deployments, StatefulSets, Pods, Services, Ingress et PVC.
 
 
 # TP 3.1 — Appliquer le nouveau thème.
-# 2 commandes kubectl à ajouter.
 # Fichier : configuration/ui-configmap.yaml, sans -n.
-# TODO : ajouter le dry-run serveur puis l'apply de ce ConfigMap.
+# TODO : inscrire les 2 commandes demandées.
+
+# Tester le manifeste du ConfigMap avec un dry-run serveur.
 
 
+# Appliquer le manifeste du ConfigMap.
 
-# Pause fournie : observer le thème avant de remplacer les Pods.
+
+# Pause fournie : observer le résultat avant de poursuivre.
 read -r -p "Actualisez la boutique et observez le thème. Entrée pour continuer. "
 
 
-
 # TP 3.2 — Faire prendre en compte la nouvelle configuration.
-# 2 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : ajouter le rollout restart du Deployment,
-# puis son rollout status (300s), sans modifier l'image.
+# TODO : inscrire 1 commande; le rollout status est fourni.
+
+# Redémarrer les Pods du Deployment avec un rollout restart, sans modifier l’image.
 
 
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+kubectl rollout status deployment/ui -n tp3-boutique --timeout=300s
 
-# Pause fournie : vérifier le thème après le remplacement des Pods.
+
+# Pause fournie : observer le résultat avant de poursuivre.
 read -r -p "Actualisez la boutique et vérifiez le nouveau thème. Entrée pour continuer. "
 
 
-
 # TP 3.3 — Passer à deux réplicas.
-# 4 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : ajouter la commande pour passer à deux réplicas,
-# puis le rollout status (300s), l'affichage des Pods ui avec leurs IP
-# et l'affichage des EndpointSlices du Service ui.
+# TODO : inscrire les 3 commandes demandées; le rollout status est fourni.
+
+# Demander deux réplicas pour le Deployment ui.
 
 
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+kubectl rollout status deployment/ui -n tp3-boutique --timeout=300s
 
-# Pause fournie : comparer les IP des Pods aux destinations du Service.
+
+# Afficher les Pods ui avec leurs adresses IP.
+
+
+# Afficher les EndpointSlices du Service ui.
+
+
+# Pause fournie : observer le résultat avant de poursuivre.
 read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour continuer. "
 
 
-
 # TP 3.4 — Remplacer un seul Pod ui.
-# 4 commandes kubectl à ajouter; la sélection du Pod est fournie.
-# Sélection fournie à conserver : la variable contient le nom d'un Pod ui.
+# TODO : inscrire les 3 commandes demandées.
+# La sélection du Pod et le rollout status sont fournis.
+
+# Sélection fournie à conserver : la variable contient le nom d’un Pod ui.
 pod_a_remplacer=$(kubectl get pods -n tp3-boutique -l app.kubernetes.io/name=ui -o jsonpath='{.items[0].metadata.name}')
 test -n "$pod_a_remplacer"
 
-# TODO : supprimer uniquement le Pod nommé dans "$pod_a_remplacer",
-# puis ajouter le rollout status de ui (300s), l'affichage des Pods ui
-# et l'affichage des EndpointSlices du Service ui, dans tp3-boutique.
+# Supprimer uniquement le Pod nommé dans "$pod_a_remplacer", dans tp3-boutique.
 
 
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+kubectl rollout status deployment/ui -n tp3-boutique --timeout=300s
 
-# Pause fournie : observer le remplacement avant le retour à un réplica.
+
+# Afficher les Pods ui avec leurs adresses IP après le remplacement.
+
+
+# Afficher les EndpointSlices du Service ui après le remplacement.
+
+
+# Pause fournie : observer le résultat avant de poursuivre.
 read -r -p "Vérifiez les deux Pods prêts et leurs destinations. Entrée pour continuer. "
 
 
-
 # TP 3.5 — Revenir à un réplica.
-# 3 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : ajouter la commande pour revenir à un réplica,
-# puis le rollout status (300s) et l'affichage des Pods ui avec leurs IP.
+# TODO : inscrire les 2 commandes demandées; le rollout status est fourni.
+
+# Demander un réplica pour le Deployment ui.
 
 
+# Attendre que les Pods du Deployment soient prêts (commande fournie).
+kubectl rollout status deployment/ui -n tp3-boutique --timeout=300s
 
-# Hors script : création du Secret, test de persistance (4), charge/HPA (5).
-# Seule la suppression d'un Pod ui prévue en 3.4 est permise ici.
-# Ne pas supprimer de Secret, PVC, PV, Service ou namespace.
-# Ne pas appliquer ui-hpa.yaml ni incident-corrige-service.yaml ici.
-# Point 7 suspendu : aucune réexécution finale demandée.
+
+# Afficher les Pods ui avec leurs adresses IP.
