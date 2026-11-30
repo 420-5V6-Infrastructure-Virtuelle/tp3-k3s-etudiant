@@ -10,12 +10,12 @@ spec:
   # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
     matchLabels:
-      app.kubernetes.io/name: ui
+      app: ui
   # Définition des Pods que ce contrôleur doit maintenir.
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: ui
+        app: ui
     spec:
       automountServiceAccountToken: false
       containers:
@@ -97,7 +97,7 @@ spec:
   type: ClusterIP
   # Labels utilisés pour retrouver les Pods de ce composant.
   selector:
-    app.kubernetes.io/name: ui
+    app: ui
   # Port du Service et destination dans les conteneurs sélectionnés.
   ports:
   - name: http

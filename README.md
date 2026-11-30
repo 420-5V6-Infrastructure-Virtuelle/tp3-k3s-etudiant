@@ -278,6 +278,8 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 ### 3. Modifier la configuration et les réplicas
 
+Les Pods de l’interface portent le label `app: ui`.
+
 Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `rollout status` du point 3 et les pauses sont fournis : conservez-les. Ajoutez les commandes demandées sous chaque commentaire.
 
 #### 3.1. Modifier le thème dans le ConfigMap
