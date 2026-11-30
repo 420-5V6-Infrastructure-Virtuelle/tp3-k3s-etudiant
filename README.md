@@ -351,7 +351,7 @@ Conservez vos commandes validées dans le script. Vous le lancerez après avoir 
 
 ### 5. Comparer sans et avec autoscaling
 
-Réalisez les essais **manuellement**, puis complétez uniquement les repères des blocs **5.1 à 5.4** de `configuration-replicas.sh`. La création du ConfigMap ci-dessous reste manuelle; le script vérifie sa présence. Le suivi continu du HPA et des ressources se fait dans un autre terminal.
+Réalisez les essais **manuellement**, puis complétez uniquement les repères des blocs **5.2 à 5.4** de `configuration-replicas.sh`. La création du ConfigMap ci-dessous reste manuelle; le script vérifie sa présence. Le suivi continu du HPA et des ressources se fait dans un autre terminal.
 
 Vous allez exécuter **deux fois la même charge** sur `ui` : d’abord avec un Pod fixe, puis avec un **HPA (Horizontal Pod Autoscaler)**.
 
@@ -360,6 +360,12 @@ Vous allez exécuter **deux fois la même charge** sur `ui` : d’abord avec un 
 #### 5.1. Préparer la charge
 
 Le script `charge/test.js` génère les requêtes avec **k6**. Le fichier `charge/charge-ui-job.yaml` crée le Job **`charge-ui`**, qui exécute ce script pendant environ **trois minutes**.
+
+Le bloc **5.1** du script est entièrement fourni : vous n’avez aucune commande à y ajouter.
+
+Utilisez **deux terminaux** : le premier pour lancer le Job, le second pour observer les ressources pendant la charge.
+
+#### 5.2. Premier essai : sans HPA
 
 Créez le ConfigMap qui transmet le script au Job, depuis le dossier du projet :
 
@@ -370,9 +376,7 @@ kubectl create configmap charge-ui-script -n tp3-boutique --from-file=test.js=ch
 
 Vérifiez que le ConfigMap `charge-ui-script` existe et contient la clé `test.js`.
 
-Utilisez **deux terminaux** : le premier pour lancer le Job, le second pour observer les ressources pendant la charge.
-
-#### 5.2. Premier essai : sans HPA
+À partir de ce point, ajoutez dans `configuration-replicas.sh` uniquement les commandes demandées aux repères `#kubectl ...`. La création du ConfigMap ci-dessus se fait manuellement et ne doit pas être recopiée dans le script.
 
 1. Commencez avec **un seul Pod `ui` prêt**, sans appliquer le HPA.
 2. Dans le second terminal, relevez le CPU au repos, puis observez le CPU et les Pods pendant l’essai.

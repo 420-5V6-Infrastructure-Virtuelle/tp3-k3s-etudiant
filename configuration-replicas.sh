@@ -2,7 +2,7 @@
 # Exécuter depuis le dossier du projet : bash configuration-replicas.sh
 # Réaliser les manipulations manuellement; lancer ce script une fois les points 4 et 5 terminés.
 # Les numéros ci-dessous correspondent aux points 4 et 5 du TP.
-# Compléter les six TODO avec les vingt commandes demandées.
+# Compléter les cinq TODO avec les dix-neuf commandes demandées.
 # Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
 set -eu
 
@@ -67,13 +67,13 @@ read -r -p "Vérifiez que le même Order ID est présent. Entrée pour terminer.
 # Après le test, arrêter le port-forward avec Ctrl+C dans son terminal.
 
 # TP 5.1 — Vérifier la préparation de la charge.
-# Créer le ConfigMap avec la commande du TP avant de lancer le script.
+# Créer manuellement le ConfigMap au point 5.2 du TP avant de lancer le script.
 # Vérification fournie : sa création ne doit pas être répétée ici.
 kubectl get configmap charge-ui-script -n tp3-boutique >/dev/null
-# TODO : inscrire 1 commande.
+# Aucune commande à ajouter dans ce bloc : les vérifications sont fournies.
 
 # Vérifier que le ConfigMap charge-ui-script contient la clé test.js.
-#kubectl ...
+kubectl describe configmap charge-ui-script -n tp3-boutique
 
 # Dossier fourni pour conserver les journaux des deux essais.
 mkdir -p resultats
