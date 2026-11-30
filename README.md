@@ -193,7 +193,7 @@ Procédez dans cet ordre :
 **Cinq champs `A_COMPLETER` sont à remplir dans deux fichiers :**
 
 - `manifestes/orders-deployment-service.yaml` : quatre champs pour les références au Secret (noms et clés).
-- `configuration/checkout-configmap.yaml` : un champ pour l’adresse du Service des commandes.
+- `configuration/checkout-configmap.yaml` : un champ pour l’adresse du Service des commandes (`orders`).
 
 Les fichiers de `catalog` et `carts` sont déjà complets.
 
