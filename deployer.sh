@@ -16,8 +16,8 @@ exit 1
 
 # TP 1.1 — Créer le namespace.
 # 1 commande kubectl à ajouter.
-# Fichier : namespace.yaml, sans -n.
-# TODO : ajouter son kubectl apply.
+# Fichier : namespace.yaml
+# TODO : Créer le namespace tp3-boutique à l'aide du fichier namespace.yaml
 
 
 
@@ -29,11 +29,16 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 # TP 1.3 — Déployer PostgreSQL et le stockage.
-# 3 commandes kubectl à ajouter.
-# Fichier : manifestes/postgresql-pvc-service-statefulset.yaml.
-# Le PVC est créé initialement, puis réutilisé sans suppression.
-# TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique,
-# puis le rollout status du StatefulSet orders-postgresql (300s).
+# Fichier : manifestes/postgresql-pvc-service-statefulset.yaml à compléter.
+# TODO : ajouter le dry-run serveur et l'apply avec -n tp3-boutique,
+# Tester le manifeste pour détecter les erreurs sans créer les ressources.
+
+
+# Appliquer le manifeste.
+
+
+# Attendre que PostgreSQL soit prêt.
+kubectl rollout status statefulset/orders-postgresql -n tp3-boutique-enseignant --timeout=300s
 
 
 
