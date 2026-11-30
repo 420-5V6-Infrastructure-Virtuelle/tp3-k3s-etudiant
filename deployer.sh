@@ -220,14 +220,14 @@ read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour co
 
 
 # TP 3.4 — Remplacer un seul Pod ui.
-# TODO : inscrire les 3 commandes demandées.
-# La sélection du Pod et le rollout status sont fournis.
+# TODO : inscrire les 4 commandes demandées; le rollout status est fourni.
 
-# Sélection fournie à conserver : la variable contient le nom d’un Pod ui.
-pod_a_remplacer=$(kubectl get pods -n tp3-boutique -l app.kubernetes.io/name=ui -o jsonpath='{.items[0].metadata.name}')
-test -n "$pod_a_remplacer"
+# Afficher les Pods ui du namespace tp3-boutique.
 
-# Supprimer uniquement le Pod nommé dans "$pod_a_remplacer", dans tp3-boutique.
+
+# Dans la colonne NAME, relever le nom complet d’un seul Pod ui.
+# Supprimer ce Pod en inscrivant directement son nom dans la commande.
+# Avant chaque réexécution, vérifier le nom : un Pod remplacé change de nom.
 
 
 # Attendre que les Pods du Deployment soient prêts (commande fournie).

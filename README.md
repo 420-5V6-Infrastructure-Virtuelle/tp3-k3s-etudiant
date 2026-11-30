@@ -278,7 +278,7 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 ### 3. Modifier la configuration et les réplicas
 
-Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `rollout status`, la sélection d’un Pod et les pauses sont fournis : conservez-les. Ajoutez les commandes demandées sous chaque commentaire.
+Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `rollout status` du point 3 et les pauses sont fournis : conservez-les. Ajoutez les commandes demandées sous chaque commentaire.
 
 #### 3.1. Modifier le thème dans le ConfigMap
 
@@ -301,9 +301,12 @@ Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `roll
 
 #### 3.4. Vérifier le remplacement d’un Pod
 
-1. Supprimez **un seul** des deux Pods `ui`.
-2. Attendez qu’un Pod de remplacement soit prêt.
-3. Vérifiez qu’il y a de nouveau deux Pods prêts et que les EndpointSlices reflètent leurs adresses IP, sans modifier le Service.
+1. Affichez les Pods `ui` du namespace `tp3-boutique`.
+2. Supprimez un seul des Pods `ui`, en utilisant directement son nom et le namespace, sans variable.
+3. Attendez que le Pod de remplacement soit prêt avec le `rollout status` fourni.
+4. Vérifiez qu’il y a de nouveau deux Pods prêts et que les EndpointSlices reflètent leurs adresses IP, sans modifier le Service.
+
+Inscrivez ces commandes dans le bloc 3.4 de `deployer.sh`. **Avant de réexécuter ce bloc, actualisez le nom dans la commande de suppression** : le Pod remplacé porte un nouveau nom.
 
 #### 3.5. Revenir à un réplica
 
