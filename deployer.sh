@@ -30,7 +30,7 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 # TP 1.3 — Déployer PostgreSQL et le stockage.
 # Fichier : manifestes/postgresql-pvc-service-statefulset.yaml à compléter.
-# TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique et la vérification du pvc
+# TODO : ajouter le dry-run serveur, l'apply et la vérification du pvc
 # Inscrivez les 3 commandes demandées dans ce points
 # Tester le manifeste pour détecter les erreurs sans créer les ressources.
 #kubectl ...
@@ -87,8 +87,8 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 
 
 # Composant : orders
-# ConfigMap : configuration/orders-configmap.yaml, sans -n.
-# Deployment/Service : manifestes/orders-deployment-service.yaml, avec -n tp3-boutique.
+# ConfigMap : configuration/orders-configmap.yaml.
+# Deployment/Service : manifestes/orders-deployment-service.yaml.
 
 # Tester le manifeste du ConfigMap avec un dry-run serveur.
 #kubectl ...
@@ -107,8 +107,8 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 
 
 # Composant : checkout
-# ConfigMap : configuration/checkout-configmap.yaml, sans -n.
-# Deployment/Service : manifestes/checkout-deployment-service.yaml, avec -n tp3-boutique.
+# ConfigMap : configuration/checkout-configmap.yaml.
+# Deployment/Service : manifestes/checkout-deployment-service.yaml.
 
 # Tester le manifeste du ConfigMap avec un dry-run serveur.
 #kubectl ...
@@ -130,8 +130,8 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 # TODO : inscrire les 5 commandes demandées.
 
 # Composant : ui
-# ConfigMap : configuration/ui-configmap.yaml, sans -n.
-# Deployment/Service : manifestes/ui-deployment-service.yaml, avec -n tp3-boutique.
+# ConfigMap : configuration/ui-configmap.yaml.
+# Deployment/Service : manifestes/ui-deployment-service.yaml.
 
 # Tester le manifeste du ConfigMap avec un dry-run serveur.
 #kubectl ...
@@ -151,12 +151,15 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 
 # TP 2.2 — Déployer l’Ingress rédigé au point 2.1.
 # Fichier : manifestes/ui-ingress.yaml, avec -n tp3-boutique.
-# TODO : inscrire les 2 commandes demandées.
+# TODO : inscrire les 3 commandes demandées.
 
 # Tester le manifeste Ingress avec un dry-run serveur.
 #kubectl ...
 
 # Appliquer le manifeste Ingress.
+#kubectl ...
+
+# Vérifier que l’Ingress boutique indique le nom du site et le Service attendus.
 #kubectl ...
 
 # TP 2.4 — Afficher le bilan du script.

@@ -179,13 +179,13 @@ Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`. Lisez les commentai
 - `mountPath` : montage cohérent avec `PGDATA`;
 - `claimName` : nom du PVC défini dans ce fichier.
 
-Enregistrez le fichier. Dans le bloc 1.3 de `deployer.sh`, les commandes de **dry-run**, d’**apply** et de **vérification du PVC** sont à compléter; le **rollout status** est fourni.
+Enregistrez le fichier. Dans le bloc 1.3 de `deployer.sh`, les commandes de **dry-run**, d’**apply** et de **vérification du PVC** sont à compléter; la commande pour attendre que PostgreSQL soit prêt est fournie.
 
 Procédez dans cet ordre :
 
 1. Validez le manifeste avec un **dry-run serveur** pour repérer les erreurs sans modifier le cluster.
 2. Si la validation réussit, appliquez le manifeste.
-3. Exécutez la commande `rollout status` fournie au point 1.3 de `deployer.sh` pour attendre que PostgreSQL soit prêt.
+3. Attendez que le Pod PostgreSQL soit prêt.
 4. Vérifiez que le PVC affiche **`Bound`** avant de poursuivre.
 
 #### 1.4. Compléter et déployer le backend
@@ -209,9 +209,9 @@ Travaillez dans cet ordre : **`catalog`, `carts`, `orders`, `checkout`**.
 Pour chacun :
 
 1. Ouvrez les deux fichiers. Complétez les `A_COMPLETER` lorsqu’il y en a.
-2. Testez puis appliquez son ConfigMap **sans `-n`** : le namespace est dans le fichier.
-3. Testez puis appliquez son fichier Deployment/Service avec **`-n tp3-boutique`**.
-4. Attendez le `rollout status` du Deployment avant de passer au suivant. La commande de `catalog` est fournie dans le script : adaptez-la pour `carts`, `orders` et `checkout`.
+2. Testez puis appliquez son ConfigMap.
+3. Testez puis appliquez son fichier Deployment/Service.
+4. Vérifiez que les Pods du Deployment du composant sont prêts avant de passer au suivant.
 
 Dans `orders`, complétez les références au Secret créé en 1.2. Dans le ConfigMap `checkout`, complétez l’adresse du Service qui enregistre les commandes.
 
@@ -228,11 +228,11 @@ Traduisez ces pourcentages en valeurs CPU valides pour Kubernetes.
 
 Dans le bloc 1.5 de `deployer.sh`, complétez les cinq emplacements :
 
-1. Testez `configuration/ui-configmap.yaml` avec un **dry-run serveur**, sans `-n`.
+1. Testez `configuration/ui-configmap.yaml` avec un **dry-run serveur**.
 2. Appliquez ce ConfigMap.
-3. Testez `manifestes/ui-deployment-service.yaml` avec un **dry-run serveur** et `-n tp3-boutique`.
+3. Testez `manifestes/ui-deployment-service.yaml` avec un **dry-run serveur**.
 4. Appliquez ce manifeste.
-5. Ajoutez le `rollout status` du Deployment `ui`, en adaptant l’exemple de `catalog`.
+5. Vérifiez que les Pods du Deployment `ui` sont prêts.
 
 #### 1.6. Vérifier l’ensemble et compléter le script
 
@@ -273,7 +273,7 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 #### 2.4. Compléter le script
 
-1. Complétez les blocs **2.2** (validation et application de l’Ingress) et **2.4** (bilan des ressources) dans `deployer.sh`.
+1. Complétez les blocs **2.2** (test, application et vérification de l’Ingress) et **2.4** (bilan des ressources) dans `deployer.sh`.
 2. Poursuivez au point 3 avant de lancer le script complet.
 
 ### 3. Modifier la configuration et les réplicas
