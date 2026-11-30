@@ -57,4 +57,4 @@ Indiquez la partie concernée, les fichiers ou résultats manquants, le résulta
 
 `configuration-replicas.sh` contient uniquement le test de persistance du point 4. Les commandes de déploiement, de configuration et de réplicas des points 1 à 3 sont regroupées dans `deployer.sh`. Lancer ces scripts avant le HPA; le premier lancement de `deployer.sh` intervient une fois le point 3 terminé.
 
-Pour le point 4, le script lance le port-forward orders `18081:80` en arrière-plan, attend une réponse HTTP avant le premier curl et arrête son propre port-forward à la sortie, même en cas d’erreur ou de Ctrl+C. Le port 18081 doit être libre; aucun autre terminal n’est nécessaire. Le script marque une pause avant le remplacement de PostgreSQL pour vérifier la présence de l’Order ID.
+Pour le point 4, lancer le port-forward `18081:80` vers le Service orders dans un autre terminal sur la même machine, puis exécuter `configuration-replicas.sh`. Le script attend une réponse HTTP avant le premier curl. Garder le terminal du port-forward ouvert pendant le test, puis l’arrêter avec Ctrl+C. Le script marque une pause pour vérifier l’Order ID avant de remplacer PostgreSQL.

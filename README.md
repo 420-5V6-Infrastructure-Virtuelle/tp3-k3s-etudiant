@@ -318,12 +318,17 @@ Une fois les points 1 à 3 terminés et tous les `TODO` complétés, supprimez l
 
 ### 4. Vérifier la persistance
 
-Dans `configuration-replicas.sh`, remplacez les trois repères `#kubectl ...` des blocs **4.4 et 4.5** par les commandes demandées. Le port-forward, l’attente de connexion, les lectures `curl` et les pauses sont fournis. Conservez ce code.
+Complétez aussi les blocs **4.3 à 4.5** de `configuration-replicas.sh`, en conservant les commandes fournies et en remplaçant les repères `#kubectl ...` par les commandes demandées. L’attente de connexion, les lectures `curl` et les pauses sont fournis. Conservez ce code.
 
-Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh`.
+Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis suivez les étapes ci-dessous.
 
-1. Le script ouvre le port-forward **`18081:80`** vers le Service `orders` en arrière-plan.
-2. Il attend que la connexion soit prête avant de poursuivre. Aucun deuxième terminal n’est nécessaire; le port **18081** doit être libre.
+1. Dans un autre terminal sur la même machine, lancez la commande suivante :
+
+   ```bash
+   # Ouvrir l’accès au Service orders pendant le test.
+   kubectl port-forward -n tp3-boutique service/orders 18081:80
+   ```
+2. Gardez ce terminal ouvert. Dans le terminal du projet, lancez `bash configuration-replicas.sh`. Le script attend que la connexion soit prête avant de poursuivre.
 3. Consultez les commandes affichées et retrouvez l’**Order ID** conservé à l’étape 2. Appuyez sur Entrée pour poursuivre lorsque vous l’avez retrouvé.
 4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
 5. Dans le bloc **4.5** du script, complétez les **deux commandes** pour :
@@ -333,7 +338,7 @@ Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à com
 
    La requête `curl` qui suit est déjà fournie : le script affiche de nouveau les commandes enregistrées. Vérifiez que votre **Order ID est toujours présent**, puis appuyez sur Entrée pour terminer. Sa présence confirme que la commande a été conservée malgré le remplacement du Pod PostgreSQL.
 
-Le script arrête son port-forward à la fin, y compris en cas d’erreur ou d’interruption avec **Ctrl+C**. Ce mécanisme est fourni : vous n’avez pas à le programmer.
+À la fin du test, retournez au terminal du port-forward et arrêtez-le avec **Ctrl+C**.
 
 ### 5. Comparer sans et avec autoscaling
 
