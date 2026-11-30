@@ -175,7 +175,7 @@ Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`. Lisez les commentai
 
 - `storageClassName` : classe **`local-path`**;
 - `accessModes` : mode adapté au volume local;
-- `requests.storage` : capacité de **1 Gi**;
+- `requests.storage` : capacité de stockage de **2 gibioctets**;
 - `mountPath` : montage cohérent avec `PGDATA`;
 - `claimName` : nom du PVC défini dans ce fichier.
 
