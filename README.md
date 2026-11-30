@@ -148,6 +148,8 @@ Suivez les cinq étapes dans l’ordre :
 
 **Pour les points 1 à 3, inscrivez les commandes dans `deployer.sh`, aux emplacements commentés portant les mêmes numéros que le TP.**
 
+Chaque commentaire indique l’action à réaliser. Écrivez la commande dans l’espace juste en dessous. Conservez les commandes déjà fournies.
+
 ### 1. Déployer les composants et le stockage
 
 #### 1.1. Créer le namespace
@@ -177,7 +179,7 @@ Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`. Lisez les commentai
 - `mountPath` : montage cohérent avec `PGDATA`;
 - `claimName` : nom du PVC défini dans ce fichier.
 
-Enregistrez le fichier. Dans le bloc 1.3 de `deployer.sh`, les commandes de **dry-run** et d’**apply** sont à compléter; le **rollout status** est fourni.
+Enregistrez le fichier. Dans le bloc 1.3 de `deployer.sh`, les commandes de **dry-run**, d’**apply** et de **vérification du PVC** sont à compléter; le **rollout status** est fourni.
 
 Procédez dans cet ordre :
 
@@ -209,7 +211,7 @@ Pour chacun :
 1. Ouvrez les deux fichiers. Complétez les `A_COMPLETER` lorsqu’il y en a.
 2. Testez puis appliquez son ConfigMap **sans `-n`** : le namespace est dans le fichier.
 3. Testez puis appliquez son fichier Deployment/Service avec **`-n tp3-boutique`**.
-4. Attendez le `rollout status` du Deployment avant de passer au suivant.
+4. Attendez le `rollout status` du Deployment avant de passer au suivant. La commande de `catalog` est fournie dans le script : adaptez-la pour `carts`, `orders` et `checkout`.
 
 Dans `orders`, complétez les références au Secret créé en 1.2. Dans le ConfigMap `checkout`, complétez l’adresse du Service qui enregistre les commandes.
 
@@ -224,7 +226,13 @@ Ouvrez `manifestes/ui-deployment-service.yaml`. Remplacez les deux `A_COMPLETER`
 
 Traduisez ces pourcentages en valeurs CPU valides pour Kubernetes.
 
-Testez puis appliquez `configuration/ui-configmap.yaml`, sans `-n`. Faites ensuite de même avec `manifestes/ui-deployment-service.yaml`, avec `-n tp3-boutique`. Attendez le `rollout status` du Deployment `ui`.
+Dans le bloc 1.5 de `deployer.sh`, complétez les cinq emplacements :
+
+1. Testez `configuration/ui-configmap.yaml` avec un **dry-run serveur**, sans `-n`.
+2. Appliquez ce ConfigMap.
+3. Testez `manifestes/ui-deployment-service.yaml` avec un **dry-run serveur** et `-n tp3-boutique`.
+4. Appliquez ce manifeste.
+5. Ajoutez le `rollout status` du Deployment `ui`, en adaptant l’exemple de `catalog`.
 
 #### 1.6. Vérifier l’ensemble et compléter le script
 
@@ -235,7 +243,7 @@ Les six composants doivent être prêts sur les workers.
 kubectl get deployments,statefulsets,pods,pvc -n tp3-boutique -o wide
 ```
 
-Ajoutez vos commandes de déploiement validées aux emplacements `TODO` de `deployer.sh` portant les mêmes numéros que les sous-étapes du TP. Ne recopiez pas les commandes de diagnostic ni la création du Secret.
+Ajoutez vos commandes de déploiement validées aux emplacements `TODO` de `deployer.sh` portant les mêmes numéros que les sous-étapes du TP. Ajoutez les vérifications demandées dans les emplacements du script, notamment l’état du PVC en 1.3. Ne recopiez pas la création du Secret ni les autres commandes de diagnostic.
 
 **Ne lancez pas encore le script complet** : les blocs des points 2 et 3 restent à compléter.
 
@@ -270,7 +278,7 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 
 ### 3. Modifier la configuration et les réplicas
 
-Complétez les blocs **3.1 à 3.5** de `deployer.sh` avec les commandes de ce point. Les pauses fournies permettent d’observer les résultats pendant l’exécution.
+Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `rollout status`, la sélection d’un Pod et les pauses sont fournis : conservez-les. Ajoutez les commandes demandées sous chaque commentaire.
 
 #### 3.1. Modifier le thème dans le ConfigMap
 
