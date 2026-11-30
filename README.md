@@ -167,7 +167,7 @@ kubectl create secret generic orders-db -n tp3-boutique \
   --from-literal=password="$(openssl rand -hex 24)"
 ```
 
-Gardez ce Secret pendant les essais. Sa création ne va pas dans `deployer.sh`.
+Gardez ce Secret pendant les essais. Sa création se fait manuellement, en dehors de `deployer.sh`. La commande fournie dans ce script vérifie seulement que le Secret est présent.
 
 #### 1.3. Compléter et déployer PostgreSQL
 
