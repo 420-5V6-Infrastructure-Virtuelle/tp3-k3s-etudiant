@@ -318,7 +318,7 @@ Une fois les points 1 à 3 terminés et tous les `TODO` complétés, supprimez l
 
 ### 4. Vérifier la persistance
 
-Complétez aussi les blocs **4.1 à 4.5** de `configuration-replicas.sh`. Le port-forward se lance dans un autre terminal, qui reste ouvert pendant l’exécution du script.
+Dans `configuration-replicas.sh`, remplacez les trois repères `#kubectl ...` des blocs **4.4 et 4.5** par les commandes demandées. Les lectures `curl` et les pauses sont fournies. Le port-forward se lance dans un autre terminal, qui reste ouvert pendant l’exécution du script.
 
 1. Faites un **port-forward `18081:80`** vers le Service `orders`, dans `tp3-boutique`.
 2. Gardez ce terminal ouvert.
