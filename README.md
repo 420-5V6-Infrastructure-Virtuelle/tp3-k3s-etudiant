@@ -122,7 +122,7 @@ Ce schéma donne une vue générale des composants de la boutique.
 | `manifestes/ui-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Choisir les ressources CPU dans les bornes demandées.</span> |
 | `manifestes/checkout-deployment-service.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Lire le fichier et vérifier le lien avec son ConfigMap.</span> |
 | `manifestes/ui-ingress.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger l’Ingress selon les exigences de l’étape 2.</span> |
-| `configuration-replicas.sh` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les commandes des points 3 et 4.</span> |
+| `configuration-replicas.sh` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les commandes du point 4.</span> |
 | `manifestes/ui-hpa.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger le HPA selon les exigences de l’étape 5.</span> |
 | `charge/test.js`, `charge/charge-ui-job.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Utiliser la même charge dans les deux essais.</span> |
 
@@ -145,6 +145,8 @@ Suivez les cinq étapes dans l’ordre :
 -->
 
 ## Travail à réaliser
+
+**Pour les points 1 à 3, inscrivez les commandes dans `deployer.sh`, aux emplacements commentés portant les mêmes numéros que le TP.**
 
 ### 1. Déployer les composants et le stockage
 
@@ -233,7 +235,7 @@ kubectl get deployments,statefulsets,pods,pvc -n tp3-boutique -o wide
 
 Ajoutez vos commandes de déploiement validées aux emplacements `TODO` de `deployer.sh` portant les mêmes numéros que les sous-étapes du TP. Ne recopiez pas les commandes de diagnostic ni la création du Secret.
 
-**Ne lancez pas encore le script complet** : sa partie Ingress sera complétée à l’étape 2.
+**Ne lancez pas encore le script complet** : les blocs des points 2 et 3 restent à compléter.
 
 ### 2. Écrire l’Ingress et vérifier le réseau
 
@@ -259,16 +261,14 @@ Ouvrez `manifestes/ui-ingress.yaml` et écrivez le manifeste selon les exigences
 2. Ouvrez **`http://boutique.blackfriday.test`** et vérifiez que le catalogue s’affiche.
 3. Passez une commande et **conservez son Order ID pour l’étape 4**.
 
-#### 2.4. Compléter et exécuter le script
+#### 2.4. Compléter le script
 
 1. Complétez les blocs **2.2** (validation et application de l’Ingress) et **2.4** (bilan des ressources) dans `deployer.sh`.
-2. Lorsque le script est complété, supprimez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1` qui empêchent son exécution.
-3. Exécutez le script depuis le dossier du projet.
-4. Vérifiez que les composants sont prêts et que la boutique reste accessible.
+2. Poursuivez au point 3 avant de lancer le script complet.
 
 ### 3. Modifier la configuration et les réplicas
 
-Complétez les blocs **3.1 à 3.5** de [configuration-replicas.sh](configuration-replicas.sh) avec les commandes de ce point. Les pauses déjà fournies permettent d’observer les résultats pendant l’exécution. Ces commandes restent séparées de `deployer.sh`.
+Complétez les blocs **3.1 à 3.5** de `deployer.sh` avec les commandes de ce point. Les pauses fournies permettent d’observer les résultats pendant l’exécution.
 
 #### 3.1. Modifier le thème dans le ConfigMap
 
@@ -298,6 +298,8 @@ Complétez les blocs **3.1 à 3.5** de [configuration-replicas.sh](configuration
 #### 3.5. Revenir à un réplica
 
 Ramenez le Deployment `ui` à **un seul réplica prêt** avant de passer aux essais suivants.
+
+Une fois les points 1 à 3 terminés et tous les `TODO` complétés, supprimez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1` de `deployer.sh`, puis exécutez-le pour vérifier l’enchaînement de vos commandes.
 
 ### 4. Vérifier la persistance
 
@@ -453,8 +455,8 @@ Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conser
     └── avec-hpa.txt
 ```
 
-- **`deployer.sh`** : votre script de déploiement complété.
-- **`configuration-replicas.sh`** : les commandes des points 3 et 4, aux emplacements commentés.
+- **`deployer.sh`** : les commandes des points 1 à 3, aux emplacements commentés.
+- **`configuration-replicas.sh`** : les commandes du point 4, aux emplacements commentés.
 - **`reproduction.md`** : prérequis, lancement du script et instructions pour recréer le Secret, dans le fichier déjà fourni dans le dépôt. Indiquez son nom et ses clés, sans leurs valeurs.
 - **`resultats/`** : les deux journaux complets de k6 en texte.
 

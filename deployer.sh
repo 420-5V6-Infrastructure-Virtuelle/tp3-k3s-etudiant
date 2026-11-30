@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exécuter depuis le dossier du projet : bash deployer.sh
 # Les numéros ci-dessous correspondent aux sous-étapes du TP.
-# Compléter uniquement les six TODO avec vos commandes de déploiement validées.
+# Compléter uniquement les onze TODO avec vos commandes de déploiement validées.
 # Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
 # Appliquer chaque fichier séparément; ne pas appliquer un dossier entier.
 set -eu
@@ -66,4 +66,67 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 
+# TP 3.1 — Appliquer le nouveau thème.
+# Fichier : configuration/ui-configmap.yaml, sans -n.
+# TODO : ajouter le dry-run serveur puis l'apply de ce ConfigMap.
 
+
+
+# Pause fournie : observer le thème avant de remplacer les Pods.
+read -r -p "Actualisez la boutique et observez le thème. Entrée pour continuer. "
+
+
+
+# TP 3.2 — Faire prendre en compte la nouvelle configuration.
+# Deployment : ui, dans le namespace tp3-boutique.
+# TODO : ajouter le rollout restart du Deployment,
+# puis son rollout status (300s), sans modifier l'image.
+
+
+
+# Pause fournie : vérifier le thème après le remplacement des Pods.
+read -r -p "Actualisez la boutique et vérifiez le nouveau thème. Entrée pour continuer. "
+
+
+
+# TP 3.3 — Passer à deux réplicas.
+# Deployment : ui, dans le namespace tp3-boutique.
+# TODO : ajouter la commande pour passer à deux réplicas,
+# puis le rollout status (300s), l'affichage des Pods ui avec leurs IP
+# et l'affichage des EndpointSlices du Service ui.
+
+
+
+# Pause fournie : comparer les IP des Pods aux destinations du Service.
+read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour continuer. "
+
+
+
+# TP 3.4 — Remplacer un seul Pod ui.
+# Sélection fournie à conserver : la variable contient le nom d'un Pod ui.
+pod_a_remplacer=$(kubectl get pods -n tp3-boutique -l app.kubernetes.io/name=ui -o jsonpath='{.items[0].metadata.name}')
+test -n "$pod_a_remplacer"
+
+# TODO : supprimer uniquement le Pod nommé dans "$pod_a_remplacer",
+# puis ajouter le rollout status de ui (300s), l'affichage des Pods ui
+# et l'affichage des EndpointSlices du Service ui, dans tp3-boutique.
+
+
+
+# Pause fournie : observer le remplacement avant le retour à un réplica.
+read -r -p "Vérifiez les deux Pods prêts et leurs destinations. Entrée pour continuer. "
+
+
+
+# TP 3.5 — Revenir à un réplica.
+# Deployment : ui, dans le namespace tp3-boutique.
+# TODO : ajouter la commande pour revenir à un réplica,
+# puis le rollout status (300s) et l'affichage des Pods ui avec leurs IP.
+
+
+
+# Hors script : création du Secret, test de persistance (4), charge/HPA (5).
+# Seule la suppression d'un Pod ui prévue en 3.4 est permise ici.
+# Ne pas supprimer de Secret, PVC, PV, Service ou namespace.
+# Ne pas appliquer ui-hpa.yaml ni incident-corrige-service.yaml ici.
+# Point 7 suspendu : aucune réexécution finale demandée.

@@ -53,8 +53,8 @@ Le script complété se trouve à la racine : `deployer.sh`. Ne recopiez pas son
 
 Indiquez la partie concernée, les fichiers ou résultats manquants, le résultat obtenu et la dernière vérification effectuée. Si tout est terminé, indiquez-le.
 
-## Script des points 3 et 4
+## Script du point 4
 
-`configuration-replicas.sh` regroupe les manipulations de configuration, de réplicas et de persistance. Le lancer avant le HPA, après avoir choisi un nouveau thème dans `configuration/ui-configmap.yaml`. Les pauses permettent de vérifier le navigateur et les destinations entre les étapes.
+`configuration-replicas.sh` contient uniquement le test de persistance du point 4. Les commandes de déploiement, de configuration et de réplicas des points 1 à 3 sont regroupées dans `deployer.sh`. Lancer ces scripts avant le HPA; le premier lancement de `deployer.sh` intervient une fois le point 3 terminé.
 
 Pour le point 4, ouvrir le port-forward orders `18081:80` dans un autre terminal et le laisser actif. Le script marque une pause avant le remplacement de PostgreSQL pour vérifier la présence de l’Order ID.
