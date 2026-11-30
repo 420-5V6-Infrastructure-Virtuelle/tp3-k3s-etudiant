@@ -15,18 +15,21 @@ echo "Squelette à compléter avant utilisation."
 exit 1
 
 # TP 1.1 — Créer le namespace.
+# 1 commande kubectl à ajouter.
 # Fichier : namespace.yaml, sans -n.
 # TODO : ajouter son kubectl apply.
 
 
 
 # TP 1.2 — Secret déjà créé manuellement : commande fournie à conserver.
+# Aucune commande à ajouter : la vérification est fournie.
 # Vérifier uniquement sa présence; ne pas ajouter sa création ni afficher ses valeurs.
 kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 
 # TP 1.3 — Déployer PostgreSQL et le stockage.
+# 3 commandes kubectl à ajouter.
 # Fichier : manifestes/postgresql-pvc-service-statefulset.yaml.
 # Le PVC est créé initialement, puis réutilisé sans suppression.
 # TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique,
@@ -35,6 +38,7 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 # TP 1.4 — Déployer le backend, un composant à la fois :
+# 20 commandes kubectl à ajouter : 5 par composant.
 # catalog, carts, orders, checkout.
 # Pour chaque composant, les fichiers sont :
 # configuration/COMPOSANT-configmap.yaml, sans -n;
@@ -46,6 +50,7 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 # TP 1.5 — Déployer l'interface.
+# 5 commandes kubectl à ajouter.
 # Fichiers : configuration/ui-configmap.yaml, sans -n;
 # manifestes/ui-deployment-service.yaml, avec -n tp3-boutique.
 # TODO : ajouter dry-run puis apply du ConfigMap,
@@ -55,18 +60,21 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 
 # TP 2.2 — Déployer l'Ingress rédigé au point 2.1.
+# 2 commandes kubectl à ajouter.
 # Fichier : manifestes/ui-ingress.yaml.
 # TODO : ajouter le dry-run serveur puis l'apply avec -n tp3-boutique.
 
 
 
 # TP 2.4 — Afficher le bilan du script.
+# 1 commande kubectl à ajouter.
 # TODO : ajouter un kubectl get des deployments, statefulsets, pods,
 # services, ingresses et pvc dans tp3-boutique.
 
 
 
 # TP 3.1 — Appliquer le nouveau thème.
+# 2 commandes kubectl à ajouter.
 # Fichier : configuration/ui-configmap.yaml, sans -n.
 # TODO : ajouter le dry-run serveur puis l'apply de ce ConfigMap.
 
@@ -78,6 +86,7 @@ read -r -p "Actualisez la boutique et observez le thème. Entrée pour continuer
 
 
 # TP 3.2 — Faire prendre en compte la nouvelle configuration.
+# 2 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
 # TODO : ajouter le rollout restart du Deployment,
 # puis son rollout status (300s), sans modifier l'image.
@@ -90,6 +99,7 @@ read -r -p "Actualisez la boutique et vérifiez le nouveau thème. Entrée pour 
 
 
 # TP 3.3 — Passer à deux réplicas.
+# 4 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
 # TODO : ajouter la commande pour passer à deux réplicas,
 # puis le rollout status (300s), l'affichage des Pods ui avec leurs IP
@@ -103,6 +113,7 @@ read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour co
 
 
 # TP 3.4 — Remplacer un seul Pod ui.
+# 4 commandes kubectl à ajouter; la sélection du Pod est fournie.
 # Sélection fournie à conserver : la variable contient le nom d'un Pod ui.
 pod_a_remplacer=$(kubectl get pods -n tp3-boutique -l app.kubernetes.io/name=ui -o jsonpath='{.items[0].metadata.name}')
 test -n "$pod_a_remplacer"
@@ -119,6 +130,7 @@ read -r -p "Vérifiez les deux Pods prêts et leurs destinations. Entrée pour c
 
 
 # TP 3.5 — Revenir à un réplica.
+# 3 commandes kubectl à ajouter.
 # Deployment : ui, dans le namespace tp3-boutique.
 # TODO : ajouter la commande pour revenir à un réplica,
 # puis le rollout status (300s) et l'affichage des Pods ui avec leurs IP.
