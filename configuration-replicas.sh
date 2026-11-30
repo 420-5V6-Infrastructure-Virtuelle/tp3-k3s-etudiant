@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Exécuter depuis le dossier du projet : bash configuration-replicas.sh
-# Réaliser les manipulations manuellement; lancer ce script une fois le point 4 terminé.
-# Les numéros ci-dessous correspondent au point 4 du TP.
-# Compléter uniquement les deux TODO avec les trois commandes demandées.
+# Réaliser les manipulations manuellement; lancer ce script une fois les points 4 et 5 terminés.
+# Les numéros ci-dessous correspondent aux points 4 et 5 du TP.
+# Compléter les six TODO avec les vingt commandes demandées.
 # Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
 set -eu
 
@@ -65,3 +65,89 @@ printf '\n'
 read -r -p "Vérifiez que le même Order ID est présent. Entrée pour terminer. "
 
 # Après le test, arrêter le port-forward avec Ctrl+C dans son terminal.
+
+# TP 5.1 — Vérifier la préparation de la charge.
+# Créer le ConfigMap avec la commande du TP avant de lancer le script.
+# Vérification fournie : sa création ne doit pas être répétée ici.
+kubectl get configmap charge-ui-script -n tp3-boutique >/dev/null
+# TODO : inscrire 1 commande.
+
+# Vérifier que le ConfigMap charge-ui-script contient la clé test.js.
+#kubectl ...
+
+# Dossier fourni pour conserver les journaux des deux essais.
+mkdir -p resultats
+
+
+# TP 5.2 — Réaliser le premier essai sans HPA.
+# TODO : inscrire les 7 commandes demandées; la commande d’attente des Pods est fournie.
+# Garder les mêmes fichiers de charge et ressources pendant les deux essais.
+
+# Retirer le HPA ui s’il existe déjà pour préparer l’essai sans autoscaling.
+#kubectl ...
+
+# Demander un seul réplica pour le Deployment ui.
+#kubectl ...
+
+# Vérifier que les Pods sont prêts (commande fournie).
+kubectl rollout status deployment/ui -n tp3-boutique --timeout=300s
+
+# Pause fournie : relever le CPU au repos et préparer l’observation dans un autre terminal.
+read -r -p "Relevez le CPU au repos et préparez le suivi des ressources dans un autre terminal. Entrée pour lancer le premier essai. "
+
+# Tester le manifeste charge/charge-ui-job.yaml sans créer le Job.
+#kubectl ...
+
+# Appliquer le manifeste du Job charge-ui.
+#kubectl ...
+
+# Attendre que le Job charge-ui soit terminé avec succès (300 secondes maximum).
+#kubectl ...
+
+# Sauvegarder les journaux complets du Job dans resultats/sans-hpa.txt.
+#kubectl ...
+
+# Supprimer uniquement le Job charge-ui terminé avant le deuxième essai.
+#kubectl ...
+
+
+# TP 5.3 — Déployer le HPA rédigé dans manifestes/ui-hpa.yaml.
+# TODO : inscrire les 3 commandes demandées.
+
+# Tester le manifeste du HPA sans modifier le cluster.
+#kubectl ...
+
+# Appliquer le manifeste du HPA.
+#kubectl ...
+
+# Afficher le HPA ui et vérifier ses paramètres.
+#kubectl ...
+
+
+# TP 5.4 — Réaliser le deuxième essai avec HPA.
+# TODO : inscrire les 6 commandes demandées.
+
+# Afficher les Pods ui et vérifier qu’un seul réplica est prêt avant la charge.
+#kubectl ...
+
+# Afficher le HPA ui et vérifier qu’une mesure CPU est disponible.
+#kubectl ...
+
+# Pause fournie : vérifier le CPU au repos et lancer le suivi HPA dans l’autre terminal.
+# Ne pas placer une commande de suivi continu (-w) dans ce script.
+read -r -p "Attendez un Pod prêt, un CPU au repos et une mesure HPA connue. Lancez le suivi HPA dans l’autre terminal. Entrée pour démarrer le deuxième essai. "
+
+# Appliquer le même manifeste charge/charge-ui-job.yaml pour recréer le Job.
+#kubectl ...
+
+# Attendre que le Job charge-ui soit terminé avec succès (300 secondes maximum).
+#kubectl ...
+
+# Sauvegarder les journaux complets du Job dans resultats/avec-hpa.txt.
+#kubectl ...
+
+# Supprimer uniquement le Job charge-ui terminé.
+#kubectl ...
+
+# Pause fournie : comparer les essais et observer la diminution des réplicas.
+read -r -p "Comparez les deux journaux et observez le retour vers le minimum du HPA. Entrée pour terminer. "

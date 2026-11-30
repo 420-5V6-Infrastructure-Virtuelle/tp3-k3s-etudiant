@@ -53,8 +53,10 @@ Le script complété se trouve à la racine : `deployer.sh`. Ne recopiez pas son
 
 Indiquez la partie concernée, les fichiers ou résultats manquants, le résultat obtenu et la dernière vérification effectuée. Si tout est terminé, indiquez-le.
 
-## Script du point 4
+## Script des points 4 et 5
 
-`configuration-replicas.sh` contient uniquement le test de persistance du point 4. Les commandes de déploiement, de configuration et de réplicas des points 1 à 3 sont regroupées dans `deployer.sh`. Lancer ces scripts avant le HPA; le premier lancement de `deployer.sh` intervient une fois le point 3 terminé.
+`configuration-replicas.sh` regroupe le test de persistance et les deux essais de charge. Réaliser d’abord les manipulations manuellement, puis compléter uniquement les emplacements demandés. Exécuter le script après les points 4 et 5 pour vérifier l’enchaînement avant remise.
 
-Pour le point 4, réaliser les manipulations manuellement et ajouter uniquement les commandes demandées aux emplacements à compléter dans `configuration-replicas.sh`. Les commandes fournies restent en place; ne pas recopier toutes les manipulations. Exécuter ce script seulement après avoir terminé le point 4, pour vérifier son enchaînement avant remise. Le port-forward orders `18081:80` doit rester actif dans un autre terminal pendant les manipulations et la réexécution, puis être arrêté avec Ctrl+C. Le script fait partie des fichiers à corriger.
+Avant de le lancer, ouvrir le port-forward orders `18081:80` dans un autre terminal et préparer le ConfigMap `charge-ui-script` avec la clé `test.js`. Le script vérifie sa présence, retire le HPA pour préparer un essai avec un Pod fixe, puis applique le HPA avant le second essai. Les pauses permettent de préparer le suivi dans un autre terminal. Garder le port-forward ouvert jusqu’à la fin du script, puis l’arrêter avec Ctrl+C.
+
+Les journaux attendus sont `resultats/sans-hpa.txt` et `resultats/avec-hpa.txt`. `deployer.sh` reste limité aux points 1 à 3; ne pas le relancer pendant que le HPA pilote ui.

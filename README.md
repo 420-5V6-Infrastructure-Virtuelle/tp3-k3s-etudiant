@@ -335,7 +335,7 @@ Réalisez les étapes ci-dessous **manuellement dans le terminal**. Ajoutez dans
    curl -fsS http://127.0.0.1:18081/orders
    ```
 
-   Retrouvez l’**Order ID** conservé à l’étape 2.
+   Retrouvez l’**Order ID** conservé à l’étape 2. Vous pouvez aussi consulter `http://127.0.0.1:18081/orders` dans un navigateur Web ouvert sur la même machine que le port-forward.
 
 4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC. Inscrivez votre commande dans le bloc **4.4** du script.
 5. Attendez que le Pod `orders-postgresql-0` soit recréé, puis vérifiez qu’il est prêt. Inscrivez ces **deux commandes** dans le bloc **4.5**. Relancez ensuite la requête ci-dessous et vérifiez que le **même Order ID** est toujours présent :
@@ -345,11 +345,13 @@ Réalisez les étapes ci-dessous **manuellement dans le terminal**. Ajoutez dans
    curl -fsS http://127.0.0.1:18081/orders
    ```
 
-**Une fois le point 4 terminé**, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh` pour vérifier l’enchaînement de vos commandes. Gardez le port-forward ouvert pendant cette vérification. Le script répète le test de persistance; il fait partie des fichiers remis pour la correction.
+Conservez vos commandes validées dans le script. Vous le lancerez après avoir terminé les points 4 et 5 pour vérifier leur enchaînement avant la remise.
 
 À la fin, retournez au terminal du port-forward et arrêtez-le avec **Ctrl+C**.
 
 ### 5. Comparer sans et avec autoscaling
+
+Réalisez les essais **manuellement**, puis complétez uniquement les repères des blocs **5.1 à 5.4** de `configuration-replicas.sh`. La création du ConfigMap ci-dessous reste manuelle; le script vérifie sa présence. Le suivi continu du HPA et des ressources se fait dans un autre terminal.
 
 Vous allez exécuter **deux fois la même charge** sur `ui` : d’abord avec un Pod fixe, puis avec un **HPA (Horizontal Pod Autoscaler)**.
 
@@ -403,6 +405,8 @@ Validez le manifeste avec un **dry-run serveur**, puis appliquez-le.
 **Ne forcez pas les réplicas et ne relancez pas les scripts des étapes précédentes pendant que le HPA pilote `ui`.** Atteindre quatre Pods n’est pas une obligation.
 
 Si un Job affiche `Failed`, consultez ses journaux pour identifier la cause.
+
+**Une fois les points 4 et 5 terminés**, retirez les deux lignes de protection `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh`. Relancez d’abord le port-forward du point 4 dans un autre terminal. Le script répète les tests de persistance et de charge; il retire le HPA avant l’essai sans autoscaling et le réapplique pour le second essai. Préparez le terminal de suivi aux pauses prévues. Conservez les journaux des deux essais terminés; le script fait partie des fichiers remis pour la correction.
 
 <!-- Points 6 et 7 temporairement désactivés.
 ### 6. Corriger un incident
