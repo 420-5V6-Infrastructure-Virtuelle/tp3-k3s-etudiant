@@ -326,7 +326,12 @@ Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à com
 2. Il attend que la connexion soit prête avant de poursuivre. Aucun deuxième terminal n’est nécessaire; le port **18081** doit être libre.
 3. Consultez les commandes affichées et retrouvez l’**Order ID** conservé à l’étape 2. Appuyez sur Entrée pour poursuivre lorsque vous l’avez retrouvé.
 4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
-5. Vérifiez que le Pod de remplacement est prêt avec les commandes ajoutées au bloc 4.5, puis retrouvez le **même Order ID** dans la nouvelle réponse.
+5. Dans le bloc **4.5** du script, complétez les **deux commandes** pour :
+
+   - attendre que le Pod `orders-postgresql-0` soit recréé;
+   - vérifier que ce Pod est prêt avant de poursuivre.
+
+   La requête `curl` qui suit est déjà fournie : le script affiche de nouveau les commandes enregistrées. Vérifiez que votre **Order ID est toujours présent**, puis appuyez sur Entrée pour terminer. Sa présence confirme que la commande a été conservée malgré le remplacement du Pod PostgreSQL.
 
 Le script arrête son port-forward à la fin, y compris en cas d’erreur ou d’interruption avec **Ctrl+C**. Ce mécanisme est fourni : vous n’avez pas à le programmer.
 

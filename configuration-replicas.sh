@@ -66,8 +66,7 @@ read -r -p "Vérifiez votre Order ID; sinon arrêtez le script. Entrée pour pou
 
 # TP 4.4 — Supprimer uniquement le Pod PostgreSQL.
 # TODO : inscrire 1 commande.
-# Pod concerné : orders-postgresql-0, dans tp3-boutique.
-# Conserver le StatefulSet, le PVC et le PV.
+# Pod concerné : orders-postgresql-0.
 
 # Supprimer uniquement ce Pod et attendre la fin de sa suppression.
 #kubectl ...
