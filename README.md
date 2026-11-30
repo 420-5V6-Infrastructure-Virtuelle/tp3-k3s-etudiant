@@ -177,11 +177,13 @@ Ouvrez `manifestes/postgresql-pvc-service-statefulset.yaml`. Lisez les commentai
 - `mountPath` : montage cohérent avec `PGDATA`;
 - `claimName` : nom du PVC défini dans ce fichier.
 
-Enregistrez le fichier, puis :
+Enregistrez le fichier. Dans le bloc 1.3 de `deployer.sh`, les commandes de **dry-run** et d’**apply** sont à compléter; le **rollout status** est fourni.
+
+Procédez dans cet ordre :
 
 1. Validez le manifeste avec un **dry-run serveur** pour repérer les erreurs sans modifier le cluster.
 2. Si la validation réussit, appliquez le manifeste.
-3. Vérifiez que PostgreSQL est prêt.
+3. Exécutez la commande `rollout status` fournie au point 1.3 de `deployer.sh` pour attendre que PostgreSQL soit prêt.
 4. Vérifiez que le PVC affiche **`Bound`** avant de poursuivre.
 
 #### 1.4. Compléter et déployer le backend

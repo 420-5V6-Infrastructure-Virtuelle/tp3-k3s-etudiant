@@ -30,7 +30,8 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 # TP 1.3 — Déployer PostgreSQL et le stockage.
 # Fichier : manifestes/postgresql-pvc-service-statefulset.yaml à compléter.
-# TODO : ajouter le dry-run serveur et l'apply avec -n tp3-boutique,
+# TODO : ajouter le dry-run serveur, l'apply avec -n tp3-boutique et la vérification du pvc
+# Inscrivez les 3 commandes demandées dans ce points
 # Tester le manifeste pour détecter les erreurs sans créer les ressources.
 
 
@@ -39,6 +40,9 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 
 # Attendre que PostgreSQL soit prêt.
 kubectl rollout status statefulset/orders-postgresql -n tp3-boutique-enseignant --timeout=300s
+
+
+# Vérifier que le PVC affiche Bound dans la colonne STATUS.
 
 
 
