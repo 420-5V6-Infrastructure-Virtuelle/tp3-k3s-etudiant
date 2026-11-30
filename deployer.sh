@@ -186,7 +186,7 @@ read -r -p "Actualisez la boutique et observez le thème. Entrée pour continuer
 # Deployment : ui, dans le namespace tp3-boutique.
 # TODO : inscrire 1 commande; la commande d’attente est fournie.
 
-# Redémarrer les Pods du Deployment avec un rollout restart, sans modifier l’image.
+# Redémarrer les Pods du Deployment sans modifier l’image.
 #kubectl ...
 
 # Attendre que les Pods du Deployment soient prêts (commande fournie).
