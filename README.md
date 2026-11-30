@@ -283,7 +283,7 @@ Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `roll
 #### 3.1. Modifier le thème dans le ConfigMap
 
 1. Ouvrez `configuration/ui-configmap.yaml` et repérez le paramètre du thème.
-2. Choisissez un thème différent parmi `default`, `green`, `orange` et `teal`.
+2. Choisissez un thème différent parmi `green` et `orange`.
 3. Validez le fichier avec un **dry-run serveur**, puis appliquez-le.
 
 #### 3.2. Vérifier la prise en compte du thème
