@@ -325,7 +325,7 @@ Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à com
 1. Le script ouvre le port-forward **`18081:80`** vers le Service `orders` en arrière-plan.
 2. Il attend que la connexion soit prête avant de poursuivre. Aucun deuxième terminal n’est nécessaire; le port **18081** doit être libre.
 3. Consultez les commandes affichées et retrouvez l’**Order ID** conservé à l’étape 2. Appuyez sur Entrée pour poursuivre lorsque vous l’avez retrouvé.
-4. Supprimez **uniquement le Pod PostgreSQL**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
+4. Supprimez **uniquement le Pod PostgreSQL nommé `orders-postgresql-0`**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
 5. Vérifiez que le Pod de remplacement est prêt avec les commandes ajoutées au bloc 4.5, puis retrouvez le **même Order ID** dans la nouvelle réponse.
 
 Le script arrête son port-forward à la fin, y compris en cas d’erreur ou d’interruption avec **Ctrl+C**. Ce mécanisme est fourni : vous n’avez pas à le programmer.
