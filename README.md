@@ -119,7 +119,7 @@ Ce schéma donne une vue générale des composants de la boutique.
 | `configuration/ui-configmap.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Changer le thème à l’étape 3.</span> |
 | `manifestes/postgresql-pvc-service-statefulset.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter la demande de stockage et son montage.</span> |
 | `manifestes/orders-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les références au Secret.</span> |
-| `manifestes/ui-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Choisir les ressources CPU dans les bornes demandées.</span> |
+| `manifestes/ui-deployment-service.yaml` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Configurer les ressources CPU selon les pourcentages demandés.</span> |
 | `manifestes/checkout-deployment-service.yaml` | <span class="tp3-travail tp3-travail-fourni">**Fourni** — Lire le fichier et vérifier le lien avec son ConfigMap.</span> |
 | `manifestes/ui-ingress.yaml` | <span class="tp3-travail tp3-travail-ecrire">**À écrire** — Rédiger l’Ingress selon les exigences de l’étape 2.</span> |
 | `configuration-replicas.sh` | <span class="tp3-travail tp3-travail-modifier">**À modifier** — Compléter les commandes du point 4.</span> |
@@ -221,8 +221,8 @@ Dans `orders`, complétez les références au Secret créé en 1.2. Dans le Conf
 
 Ouvrez `manifestes/ui-deployment-service.yaml`. Remplacez les deux `A_COMPLETER` CPU :
 
-- demande entre **10 et 25 % d’un cœur CPU**;
-- limite entre **30 et 50 % d’un cœur CPU**.
+- demande de **15 % d’un cœur CPU**;
+- limite de **40 % d’un cœur CPU**.
 
 Traduisez ces pourcentages en valeurs CPU valides pour Kubernetes.
 

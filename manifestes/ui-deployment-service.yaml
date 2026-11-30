@@ -37,10 +37,10 @@ spec:
         resources:
           limits:
             memory: 512Mi
-            # À compléter : valeur CPU dans les bornes précisées dans le README.
+            # À compléter : valeur CPU correspondant au pourcentage demandé dans le README.
             cpu: A_COMPLETER
           requests:
-            # À compléter : valeur CPU dans les bornes précisées dans le README.
+            # À compléter : valeur CPU correspondant au pourcentage demandé dans le README.
             cpu: A_COMPLETER
             memory: 512Mi
         # Réglages de sécurité fournis : conservez cette configuration.
