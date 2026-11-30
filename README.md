@@ -148,7 +148,7 @@ Suivez les cinq étapes dans l’ordre :
 
 **Pour les points 1 à 3, inscrivez les commandes dans `deployer.sh`, aux emplacements commentés portant les mêmes numéros que le TP.**
 
-Chaque commentaire indique l’action à réaliser. Écrivez la commande dans l’espace juste en dessous. Conservez les commandes déjà fournies.
+Chaque commentaire indique l’action à réaliser. Remplacez chaque repère `#kubectl ...` par la commande demandée, sans le `#` initial. Lorsqu’un emplacement est vide, écrivez votre commande sous la consigne. Conservez les commandes déjà fournies.
 
 ### 1. Déployer les composants et le stockage
 

@@ -39,7 +39,7 @@ kubectl get secret orders-db -n tp3-boutique >/dev/null
 #kubectl ...
 
 # Attendre que PostgreSQL soit prêt.
-kubectl rollout status statefulset/orders-postgresql -n tp3-boutique-enseignant --timeout=300s
+kubectl rollout status statefulset/orders-postgresql -n tp3-boutique --timeout=300s
 
 
 # Vérifier que le PVC affiche Bound dans la colonne STATUS.
@@ -47,7 +47,8 @@ kubectl rollout status statefulset/orders-postgresql -n tp3-boutique-enseignant 
 
 
 # TP 1.4 — Déployer le backend, un composant à la fois.
-# TODO : inscrire les 16 commandes demandées : 4 par composant.
+# TODO : inscrire les 19 commandes demandées : 4 pour catalog,
+# puis 5 pour chacun des composants carts, orders et checkout.
 
 # Composant : catalog
 # ConfigMap : configuration/catalog-configmap.yaml
@@ -81,7 +82,7 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 # Appliquer le manifeste Deployment/Service.
 #kubectl ...
 
-# Attendre que les Pods du Deployment soient prêts (commande fournie).
+# Attendre que les Pods du Deployment soient prêts.
 #kubectl ...
 
 
@@ -101,7 +102,7 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 # Appliquer le manifeste Deployment/Service.
 #kubectl ...
 
-# Attendre que les Pods du Deployment soient prêts (commande fournie).
+# Attendre que les Pods du Deployment soient prêts.
 #kubectl ...
 
 
@@ -121,12 +122,12 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 # Appliquer le manifeste Deployment/Service.
 #kubectl ...
 
-# Attendre que les Pods du Deployment soient prêts (commande fournie).
+# Attendre que les Pods du Deployment soient prêts.
 #kubectl ...
 
 
 # TP 1.5 — Déployer l’interface.
-# TODO : inscrire les 4 commandes demandées; le rollout status est fourni.
+# TODO : inscrire les 5 commandes demandées.
 
 # Composant : ui
 # ConfigMap : configuration/ui-configmap.yaml, sans -n.
@@ -144,7 +145,7 @@ kubectl rollout status deployment/catalog -n tp3-boutique --timeout=300s
 # Appliquer le manifeste Deployment/Service.
 #kubectl ...
 
-# Attendre que les Pods du Deployment soient prêts (commande fournie).
+# Attendre que les Pods du Deployment soient prêts.
 #kubectl ...
 
 
@@ -180,7 +181,7 @@ read -r -p "Actualisez la boutique et observez le thème. Entrée pour continuer
 
 # TP 3.2 — Faire prendre en compte la nouvelle configuration.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : inscrire 1 commande; le rollout status est fourni.
+# TODO : inscrire 1 commande; la commande d’attente est fournie.
 
 # Redémarrer les Pods du Deployment avec un rollout restart, sans modifier l’image.
 #kubectl ...
@@ -195,7 +196,7 @@ read -r -p "Actualisez la boutique et vérifiez le nouveau thème. Entrée pour 
 
 # TP 3.3 — Passer à deux réplicas.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : inscrire les 3 commandes demandées; le rollout status est fourni.
+# TODO : inscrire les 3 commandes demandées; la commande d’attente est fournie.
 
 # Demander deux réplicas pour le Deployment ui.
 #kubectl ...
@@ -216,7 +217,7 @@ read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour co
 
 # TP 3.4 — Remplacer un seul Pod ui.
 # TODO : inscrire les 4 commandes demandées.
-# La sélection du Pod et le rollout status sont fournis.
+# La commande d’attente est fournie; choisissez vous-même le Pod à supprimer.
 
 # Afficher les Pods ui du namespace tp3-boutique.
 #kubectl ...
@@ -241,7 +242,7 @@ read -r -p "Vérifiez les deux Pods prêts et leurs destinations. Entrée pour c
 
 # TP 3.5 — Revenir à un réplica.
 # Deployment : ui, dans le namespace tp3-boutique.
-# TODO : inscrire les 2 commandes demandées; le rollout status est fourni.
+# TODO : inscrire les 2 commandes demandées; la commande d’attente est fournie.
 
 # Demander un réplica pour le Deployment ui.
 #kubectl ...
