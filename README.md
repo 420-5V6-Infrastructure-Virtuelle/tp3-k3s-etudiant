@@ -318,21 +318,17 @@ Une fois les points 1 à 3 terminés et tous les `TODO` complétés, supprimez l
 
 ### 4. Vérifier la persistance
 
-Dans `configuration-replicas.sh`, remplacez les trois repères `#kubectl ...` des blocs **4.4 et 4.5** par les commandes demandées. Les lectures `curl` et les pauses sont fournies. Le port-forward se lance dans un autre terminal, qui reste ouvert pendant l’exécution du script.
+Dans `configuration-replicas.sh`, remplacez les trois repères `#kubectl ...` des blocs **4.4 et 4.5** par les commandes demandées. Le port-forward, l’attente de connexion, les lectures `curl` et les pauses sont fournis. Conservez ce code.
 
-1. Faites un **port-forward `18081:80`** vers le Service `orders`, dans `tp3-boutique`.
-2. Gardez ce terminal ouvert.
-3. Dans un deuxième terminal sur la même machine, consultez les commandes enregistrées :
+Une fois les deux `TODO` complétés, retirez les lignes `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh`.
 
-```bash
-# Consulter les commandes enregistrées.
-curl -fsS http://127.0.0.1:18081/orders
-```
+1. Le script ouvre le port-forward **`18081:80`** vers le Service `orders` en arrière-plan.
+2. Il attend que la connexion soit prête avant de poursuivre. Aucun deuxième terminal n’est nécessaire; le port **18081** doit être libre.
+3. Consultez les commandes affichées et retrouvez l’**Order ID** conservé à l’étape 2. Appuyez sur Entrée pour poursuivre lorsque vous l’avez retrouvé.
+4. Supprimez **uniquement le Pod PostgreSQL**, sans toucher au PVC, avec la commande ajoutée au bloc 4.4.
+5. Vérifiez que le Pod de remplacement est prêt avec les commandes ajoutées au bloc 4.5, puis retrouvez le **même Order ID** dans la nouvelle réponse.
 
-Retrouvez l’**Order ID** conservé à l’étape 2. Vous pouvez aussi consulter cette adresse dans un navigateur sur la même machine.
-
-4. Supprimez **uniquement le Pod PostgreSQL**, sans toucher au PVC.
-5. Attendez que le Pod de remplacement soit prêt, puis relancez la même requête `curl`. Vérifiez que le **même Order ID** est toujours présent.
+Le script arrête son port-forward à la fin, y compris en cas d’erreur ou d’interruption avec **Ctrl+C**. Ce mécanisme est fourni : vous n’avez pas à le programmer.
 
 ### 5. Comparer sans et avec autoscaling
 
