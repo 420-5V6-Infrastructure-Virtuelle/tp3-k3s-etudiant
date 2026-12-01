@@ -512,14 +512,15 @@ Indiquez les éléments incomplets dans `reproduction.md`. Conservez votre dépl
 
 ## Évaluation
 
-| Critère | Points sur 100 |
+| Élément évalué | Points sur 100 |
 |---|---:|
-| Déploiement et vérifications | 20 |
-| Réseau et accès par Ingress | 15 |
-| Modification de configuration et gestion des réplicas | 20 |
-| Stockage et persistance | 20 |
-| Ressources, HPA et charge | 20 |
-| Organisation du projet et reproductibilité | 5 |
+| 12 champs A_COMPLETER | 12 |
+| Thème | 1 |
+| Manifeste Ingress | 10 |
+| Manifeste HPA | 15 |
+| deployer.sh | 43 |
+| configuration-replicas.sh et qualité des journaux | 17 |
+| Présence des deux journaux | 2 |
 | **Total** | **100** |
 
 Les critères sont évalués séparément : remettez votre projet même si une partie est incomplète.
