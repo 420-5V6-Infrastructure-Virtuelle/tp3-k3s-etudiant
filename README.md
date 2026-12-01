@@ -391,19 +391,26 @@ Sans HPA, le Deployment reste à un réplica pendant la charge.
 
 #### 5.3. Écrire et déployer le HPA
 
-Complétez `manifestes/ui-hpa.yaml` :
+**Rédigez `manifestes/ui-hpa.yaml` en vous inspirant du manifeste HPA de la théorie**, au point 3 de la page [Mise à l’échelle manuelle et HorizontalPodAutoscaler](https://420-5v6.org/02-kubernetes/theorie/13_mise_echelle_hpa/). Le point 5 explique le bloc `behavior.scaleDown`. Les Labs 6.2, 6.3 et 7.2 vous ont permis de lire ces paramètres et d’observer leur effet.
+
+Conservez la structure de l’exemple, mais adaptez les valeurs aux exigences suivantes :
 
 - nom : **`ui`**;
 - cible : Deployment **`ui`**, namespace **`tp3-boutique`**;
 - minimum **1**, maximum **4** réplicas;
 - cible CPU : **60 % de la request**;
-- diminution : stabilisation de **90 secondes**, puis au plus **un Pod par période de 45 secondes**.
+- fenêtre de stabilisation de la diminution : **90 secondes**;
+- limite de diminution : **au plus un réplica par période de 45 secondes**.
 
-Testez le manifeste avec un **dry-run serveur**, appliquez-le, puis vérifiez les paramètres du HPA créé.
+Le HPA doit être créé dans le **même namespace que le Deployment ciblé**. Les valeurs de l’exemple des labs ne correspondent pas toutes à celles du TP : vérifiez chaque exigence avant d’appliquer votre fichier.
+
+**La stabilisation et la limite de diminution sont deux réglages distincts.** La règle ne demande pas de retirer automatiquement un Pod toutes les 45 secondes : les mesures et la stabilisation doivent aussi permettre la diminution.
+
+Testez le manifeste avec un **dry-run serveur pour repérer les erreurs**, appliquez-le, puis vérifiez que les paramètres du HPA créé correspondent aux exigences. Inscrivez ces trois commandes dans le bloc **5.3** de `configuration-replicas.sh`.
 
 #### 5.4. Tester avec HPA
 
-1. Vérifiez qu’un seul Pod `ui` est prêt, que le CPU est revenu au repos et que le HPA affiche une mesure dans **`TARGETS`**.
+1. Vérifiez qu’un seul Pod `ui` est prêt, que le CPU est revenu au repos et que le HPA affiche une mesure dans **`TARGETS`**, avec la cible de **60 % de la request CPU**.
 2. Dans l’autre terminal, lancez le suivi du HPA **avant de démarrer la charge**.
 3. Recréez le Job avec le même manifeste. Observez le CPU et le nombre de Pods pendant l’essai.
 4. Attendez que le Job se termine avec succès :
@@ -414,7 +421,7 @@ Testez le manifeste avec un **dry-run serveur**, appliquez-le, puis vérifiez le
    ```
 
 5. Sauvegardez ses journaux dans **`resultats/avec-hpa.txt`**, puis supprimez le Job terminé.
-6. Comparez les deux essais et observez le retour vers le minimum après la charge. Atteindre quatre Pods n’est pas obligatoire.
+6. Comparez les deux essais et gardez le suivi du HPA ouvert pour observer le retour vers le minimum après la charge. Reliez le délai et les diminutions observés aux règles de votre manifeste. Atteindre quatre Pods n’est pas obligatoire; si le nombre est resté à un réplica, aucune diminution n’est nécessaire.
 
 Si le Job échoue, consultez ses journaux. Ne modifiez pas manuellement les réplicas pendant cet essai.
 
@@ -502,7 +509,7 @@ Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conser
 ```
 
 - **`deployer.sh`** : les commandes des points 1 à 3, aux emplacements commentés.
-- **`configuration-replicas.sh`** : les commandes du point 4, aux emplacements commentés.
+- **`configuration-replicas.sh`** : les commandes des points 4 et 5, aux emplacements commentés.
 - **`reproduction.md`** : prérequis, lancement du script et instructions pour recréer le Secret, dans le fichier déjà fourni dans le dépôt. Indiquez son nom et ses clés, sans leurs valeurs.
 - **`resultats/`** : les deux journaux complets de k6 en texte.
 
