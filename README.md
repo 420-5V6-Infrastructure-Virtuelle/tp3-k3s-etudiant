@@ -349,68 +349,62 @@ Conservez vos commandes validées dans le script. Vous le lancerez après avoir 
 
 À la fin, retournez au terminal du port-forward et arrêtez-le avec **Ctrl+C**.
 
-### 5. Comparer sans et avec autoscaling
+### 5. Configurer et tester la mise à l’échelle horizontale
 
-Réalisez les essais **manuellement**, puis complétez uniquement les repères des blocs **5.2 à 5.4** de `configuration-replicas.sh`. La création du ConfigMap ci-dessous reste manuelle; le script vérifie sa présence. Le suivi continu du HPA et des ressources se fait dans un autre terminal.
+Configurez un **HPA (Horizontal Pod Autoscaler)** pour adapter le nombre de Pods du Deployment `ui` à la charge. Vous utiliserez le script fourni `charge/test.js`, exécuté avec **k6**, pour envoyer de nombreuses requêtes à l’application. Cette charge vise à augmenter l’utilisation du CPU et à déclencher la mise à l'échelle qui ajoutera des Pods lorsque la cible configurée est dépassée.
 
-Vous allez exécuter **deux fois la même charge** sur `ui` : d’abord avec un Pod fixe, puis avec un **HPA (Horizontal Pod Autoscaler)**.
+Faites les manipulations **manuellement** et ajoutez seulement les commandes demandées dans les blocs **5.2 à 5.4** de `configuration-replicas.sh`.
 
-**Gardez les mêmes images, ressources CPU/mémoire et fichiers de charge pour les deux essais.** Si vous changez un réglage, recommencez les deux essais.
+#### 5.1. Repérer les fichiers de charge
 
-#### 5.1. Préparer la charge
+- `charge/test.js` : script **k6** qui envoie les requêtes.
+- `charge/charge-ui-job.yaml` : Job **`charge-ui`** qui exécute la charge pendant environ **trois minutes**.
 
-Le script `charge/test.js` génère les requêtes avec **k6**. Le fichier `charge/charge-ui-job.yaml` crée le Job **`charge-ui`**, qui exécute ce script pendant environ **trois minutes**.
+Le bloc 5.1 du script est fourni. Utilisez un terminal pour les commandes et un autre pour observer les ressources.
 
-Le bloc **5.1** du script est entièrement fourni : vous n’avez aucune commande à y ajouter.
+#### 5.2. Tester sans HPA
 
-Utilisez **deux terminaux** : le premier pour lancer le Job, le second pour observer les ressources pendant la charge.
-
-#### 5.2. Premier essai : sans HPA
-
-Créez le ConfigMap qui transmet le script au Job, depuis le dossier du projet :
+Créez le ConfigMap qui transmet le script k6 au Job :
 
 ```bash
 # Créer le ConfigMap contenant le fichier test.js.
 kubectl create configmap charge-ui-script -n tp3-boutique --from-file=test.js=charge/test.js
 ```
 
-Vérifiez que le ConfigMap `charge-ui-script` existe et contient la clé `test.js`.
+Cette création reste manuelle : ne la recopiez pas dans le script.
 
-À partir de ce point, ajoutez dans `configuration-replicas.sh` uniquement les commandes demandées aux repères `#kubectl ...`. La création du ConfigMap ci-dessus se fait manuellement et ne doit pas être recopiée dans le script.
+1. Vérifiez que le ConfigMap contient la clé `test.js`.
+2. Préparez **un seul Pod `ui` prêt, sans HPA**. La commande de suppression du HPA est fournie dans le script si vous devez refaire l’essai.
+3. Relevez le CPU au repos. Dans l’autre terminal, observez le CPU et le nombre de Pods pendant la charge.
+4. Testez `charge/charge-ui-job.yaml` avec un **dry-run serveur**, puis appliquez-le.
+5. Attendez que le Job soit terminé avec succès, puis sauvegardez ses journaux dans **`resultats/sans-hpa.txt`**.
+6. Supprimez le Job terminé.
 
-1. Commencez avec **un seul Pod `ui` prêt**, sans appliquer le HPA.
-2. Dans le second terminal, relevez le CPU au repos, puis observez le CPU et les Pods pendant l’essai.
-3. Dans le premier terminal, validez puis appliquez `charge/charge-ui-job.yaml` dans `tp3-boutique`.
-4. À la fin du Job, sauvegardez ses journaux complets dans **`resultats/sans-hpa.txt`**.
-5. Supprimez le Job terminé pour pouvoir le recréer au second essai.
-
-Sans HPA, le Deployment doit rester à un réplica pendant la charge.
+Sans HPA, le Deployment reste à un réplica pendant la charge.
 
 #### 5.3. Écrire et déployer le HPA
 
-Rédigez `manifestes/ui-hpa.yaml` avec les exigences suivantes :
+Complétez `manifestes/ui-hpa.yaml` :
 
-- nom du HPA : **`ui`**;
-- cible : Deployment **`ui`**, dans `tp3-boutique`;
+- nom : **`ui`**;
+- cible : Deployment **`ui`**, namespace **`tp3-boutique`**;
 - minimum **1**, maximum **4** réplicas;
 - cible CPU : **60 % de la request**;
 - diminution : stabilisation de **90 secondes**, puis au plus **un Pod par période de 45 secondes**.
 
-Validez le manifeste avec un **dry-run serveur**, puis appliquez-le.
+Testez le manifeste avec un **dry-run serveur**, appliquez-le, puis vérifiez les paramètres du HPA créé.
 
-#### 5.4. Deuxième essai : avec HPA
+#### 5.4. Tester avec HPA
 
-1. Attendez que `ui` ait un réplica prêt, que le CPU soit revenu au repos et que le HPA affiche une mesure connue dans **`TARGETS`**.
-2. Dans le second terminal, lancez le suivi du HPA **avant de démarrer le Job**.
-3. Dans le premier terminal, recréez le Job avec **le même fichier** `charge/charge-ui-job.yaml`. Pendant l’essai, consultez aussi le CPU et les Pods depuis ce terminal.
-4. À la fin du Job, sauvegardez ses journaux complets dans **`resultats/avec-hpa.txt`**.
-5. Supprimez le Job terminé, puis observez le retour du HPA vers son minimum si des Pods ont été ajoutés.
+1. Vérifiez qu’un seul Pod `ui` est prêt, que le CPU est revenu au repos et que le HPA affiche une mesure dans **`TARGETS`**.
+2. Dans l’autre terminal, lancez le suivi du HPA **avant de démarrer la charge**.
+3. Recréez le Job avec le même manifeste. Observez le CPU et le nombre de Pods pendant l’essai.
+4. Attendez la fin du Job, sauvegardez ses journaux dans **`resultats/avec-hpa.txt`**, puis supprimez le Job terminé.
+5. Comparez les deux essais et observez le retour vers le minimum après la charge. Atteindre quatre Pods n’est pas obligatoire.
 
-**Ne forcez pas les réplicas et ne relancez pas les scripts des étapes précédentes pendant que le HPA pilote `ui`.** Atteindre quatre Pods n’est pas une obligation.
+Si le Job échoue, consultez ses journaux. Ne modifiez pas manuellement les réplicas pendant cet essai.
 
-Si un Job affiche `Failed`, consultez ses journaux pour identifier la cause.
-
-**Une fois les points 4 et 5 terminés**, retirez les deux lignes de protection `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh`. Relancez d’abord le port-forward du point 4 dans un autre terminal. Le script répète les tests de persistance et de charge; il retire le HPA avant l’essai sans autoscaling et le réapplique pour le second essai. Préparez le terminal de suivi aux pauses prévues. Conservez les journaux des deux essais terminés; le script fait partie des fichiers remis pour la correction.
+**À la fin des points 4 et 5**, retirez les lignes de protection `echo "Squelette à compléter avant utilisation."` et `exit 1`, puis lancez `bash configuration-replicas.sh` pour vérifier le script remis. Ouvrez d’abord le port-forward du point 4 et préparez le terminal de suivi aux pauses prévues. Le script répète les essais, en retirant le HPA avant le premier et en le réappliquant pour le second.
 
 <!-- Points 6 et 7 temporairement désactivés.
 ### 6. Corriger un incident
