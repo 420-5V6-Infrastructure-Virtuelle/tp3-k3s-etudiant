@@ -377,8 +377,15 @@ Cette création reste manuelle : ne la recopiez pas dans le script.
 2. Préparez **un seul Pod `ui` prêt, sans HPA**. La commande de suppression du HPA est fournie dans le script si vous devez refaire l’essai.
 3. Relevez le CPU au repos. Dans l’autre terminal, observez le CPU et le nombre de Pods pendant la charge.
 4. Testez `charge/charge-ui-job.yaml` avec un **dry-run serveur**, puis appliquez-le.
-5. Attendez que le Job soit terminé avec succès, puis sauvegardez ses journaux dans **`resultats/sans-hpa.txt`**.
-6. Supprimez le Job terminé.
+5. Attendez que le Job se termine avec succès :
+
+   ```bash
+   # Attendre que le Job se termine avec succès.
+   kubectl wait --for=condition=complete job/charge-ui -n tp3-boutique --timeout=300s
+   ```
+
+6. Sauvegardez ses journaux dans **`resultats/sans-hpa.txt`**.
+7. Supprimez le Job terminé.
 
 Sans HPA, le Deployment reste à un réplica pendant la charge.
 
@@ -399,8 +406,15 @@ Testez le manifeste avec un **dry-run serveur**, appliquez-le, puis vérifiez le
 1. Vérifiez qu’un seul Pod `ui` est prêt, que le CPU est revenu au repos et que le HPA affiche une mesure dans **`TARGETS`**.
 2. Dans l’autre terminal, lancez le suivi du HPA **avant de démarrer la charge**.
 3. Recréez le Job avec le même manifeste. Observez le CPU et le nombre de Pods pendant l’essai.
-4. Attendez la fin du Job, sauvegardez ses journaux dans **`resultats/avec-hpa.txt`**, puis supprimez le Job terminé.
-5. Comparez les deux essais et observez le retour vers le minimum après la charge. Atteindre quatre Pods n’est pas obligatoire.
+4. Attendez que le Job se termine avec succès :
+
+   ```bash
+   # Attendre que le Job se termine avec succès.
+   kubectl wait --for=condition=complete job/charge-ui -n tp3-boutique --timeout=300s
+   ```
+
+5. Sauvegardez ses journaux dans **`resultats/avec-hpa.txt`**, puis supprimez le Job terminé.
+6. Comparez les deux essais et observez le retour vers le minimum après la charge. Atteindre quatre Pods n’est pas obligatoire.
 
 Si le Job échoue, consultez ses journaux. Ne modifiez pas manuellement les réplicas pendant cet essai.
 
