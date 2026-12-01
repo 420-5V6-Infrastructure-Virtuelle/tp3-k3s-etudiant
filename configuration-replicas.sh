@@ -62,7 +62,7 @@ curl -fsS --retry 5 --retry-connrefused --retry-delay 1 --connect-timeout 2 --ma
 printf '\n'
 
 # Pause fournie : comparer avec l’Order ID relevé avant le remplacement.
-read -r -p "Vérifiez que le même Order ID est présent. Entrée pour terminer. "
+read -r -p "Vérifiez que le même Order ID est présent. Entrée pour passer aux tests de charge du point 5. "
 
 # Après le test, arrêter le port-forward avec Ctrl+C dans son terminal.
 
