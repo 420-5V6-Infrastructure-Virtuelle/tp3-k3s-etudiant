@@ -32,8 +32,6 @@ cd tp3-k3s-etudiant
 code .
 ```
 
-[Revoir l’installation et les extensions au Lab1](https://420-5v6.org/02-kubernetes/exercices/lab01_installation_k3s/).
-
 ### Vérifier l’environnement
 
 Vérifiez que le contexte correspond à votre cluster K3s.
@@ -351,7 +349,7 @@ Conservez vos commandes validées dans le script. Vous le lancerez après avoir 
 
 ### 5. Configurer et tester la mise à l’échelle horizontale
 
-Configurez un **HPA (Horizontal Pod Autoscaler)** pour adapter le nombre de Pods du Deployment `ui` à la charge. Vous utiliserez le script fourni `charge/test.js`, exécuté avec **k6**, pour envoyer de nombreuses requêtes à l’application. Cette charge vise à augmenter l’utilisation du CPU et à déclencher la mise à l'échelle qui ajoutera des Pods lorsque la cible configurée est dépassée.
+Configurez un **HPA (Horizontal Pod Autoscaler)** pour le Deployment `ui`. Comparez deux essais avec le script de charge **k6** fourni dans `charge/test.js` : un sans HPA, puis un avec HPA.
 
 Faites les manipulations **manuellement** et ajoutez seulement les commandes demandées dans les blocs **5.2 à 5.4** de `configuration-replicas.sh`.
 
@@ -387,7 +385,7 @@ Cette création reste manuelle : ne la recopiez pas dans le script.
 6. Sauvegardez ses journaux dans **`resultats/sans-hpa.txt`**.
 7. Supprimez le Job terminé.
 
-Sans HPA, le Deployment reste à un réplica pendant la charge.
+Observez le nombre de réplicas pendant ce premier essai pour le comparer au second.
 
 #### 5.3. Écrire et déployer le HPA
 
@@ -399,10 +397,6 @@ Sans HPA, le Deployment reste à un réplica pendant la charge.
 - cible CPU : **60 % de la request**;
 - fenêtre de stabilisation de la diminution : **90 secondes**;
 - limite de diminution : **au plus un réplica par période de 45 secondes**.
-
-Le HPA doit être créé dans le **même namespace que le Deployment ciblé**.
-
-**La stabilisation et la limite de diminution sont deux réglages distincts.** La règle ne demande pas de retirer automatiquement un Pod toutes les 45 secondes : les mesures et la stabilisation doivent aussi permettre la diminution.
 
 Testez le manifeste avec un **dry-run serveur pour repérer les erreurs**, appliquez-le, puis vérifiez que les paramètres du HPA créé correspondent aux exigences. Inscrivez ces trois commandes dans le bloc **5.3** de `configuration-replicas.sh`.
 
