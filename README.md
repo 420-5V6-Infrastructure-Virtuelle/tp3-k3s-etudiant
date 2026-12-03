@@ -372,7 +372,7 @@ kubectl create configmap charge-ui-script -n tp3-boutique --from-file=test.js=ch
 Cette création reste manuelle : ne la recopiez pas dans le script.
 
 1. Vérifiez que le ConfigMap contient la clé `test.js`.
-2. Préparez **un seul Pod `ui` prêt, sans HPA**. La commande de suppression du HPA est fournie dans le script si vous devez refaire l’essai.
+2. Préparez **un seul Pod `ui` prêt, sans HPA**. Complétez la commande du bloc **5.2** pour retirer le HPA `ui` s’il existe, sans erreur s’il est absent.
 3. Relevez le CPU au repos. Dans l’autre terminal, observez le CPU et le nombre de Pods pendant la charge.
 4. Testez `charge/charge-ui-job.yaml` avec un **dry-run serveur**, puis appliquez-le.
 5. Attendez que le Job se termine avec succès :
@@ -405,12 +405,7 @@ Testez le manifeste avec un **dry-run serveur pour repérer les erreurs**, appli
 1. Vérifiez qu’un seul Pod `ui` est prêt, que le CPU est revenu au repos et que le HPA affiche une mesure dans **`TARGETS`**, avec la cible de **60 % de la request CPU**.
 2. Dans l’autre terminal, lancez le suivi du HPA **avant de démarrer la charge**.
 3. Recréez le Job avec le même manifeste. Observez le CPU et le nombre de Pods pendant l’essai.
-4. Attendez que le Job se termine avec succès :
-
-   ```bash
-   # Attendre que le Job se termine avec succès.
-   kubectl wait --for=condition=complete job/charge-ui -n tp3-boutique --timeout=300s
-   ```
+4. Attendez que le Job se termine avec succès. Complétez cette commande dans le bloc **5.4** du script, avec un délai maximal de **300 secondes**.
 
 5. Sauvegardez ses journaux dans **`resultats/avec-hpa.txt`**, puis supprimez le Job terminé.
 6. Comparez les deux essais et gardez le suivi du HPA ouvert pour observer le retour vers le minimum après la charge. Reliez le délai et les diminutions observés aux règles de votre manifeste. Atteindre quatre Pods n’est pas obligatoire; si le nombre est resté à un réplica, aucune diminution n’est nécessaire.

@@ -2,7 +2,7 @@
 # Exécuter depuis le dossier du projet : bash configuration-replicas.sh
 # Réaliser les manipulations manuellement; lancer ce script une fois les points 4 et 5 terminés.
 # Les numéros ci-dessous correspondent aux points 4 et 5 du TP.
-# Compléter les cinq TODO avec les dix-sept commandes demandées.
+# Compléter les cinq TODO avec les dix-neuf commandes demandées.
 # Conserver les commandes fournies, sauf les deux lignes à supprimer indiquées plus bas.
 set -eu
 
@@ -80,11 +80,11 @@ mkdir -p resultats
 
 
 # TP 5.2 — Réaliser le premier essai sans HPA.
-# TODO : inscrire les 6 commandes demandées; la suppression du HPA et l’attente du Job sont fournies.
+# TODO : inscrire les 7 commandes demandées; l’attente du Job est fournie.
 # Garder les mêmes fichiers de charge et ressources pendant les deux essais.
 
-# Retirer le HPA ui s’il existe déjà pour préparer l’essai sans autoscaling (commande fournie).
-kubectl delete hpa ui -n tp3-boutique --ignore-not-found
+# Retirer le HPA ui s’il existe déjà pour préparer l’essai sans autoscaling.
+#kubectl ...
 
 # Demander un seul réplica pour le Deployment ui.
 #kubectl ...
@@ -125,7 +125,7 @@ kubectl wait --for=condition=complete job/charge-ui -n tp3-boutique --timeout=30
 
 
 # TP 5.4 — Réaliser le deuxième essai avec HPA.
-# TODO : inscrire les 5 commandes demandées; l’attente du Job est fournie.
+# TODO : inscrire les 6 commandes demandées.
 
 # Afficher les Pods ui et vérifier qu’un seul réplica est prêt avant la charge.
 #kubectl ...
@@ -140,8 +140,8 @@ read -r -p "Attendez un Pod prêt, un CPU au repos et une mesure HPA connue. Lan
 # Appliquer le même manifeste charge/charge-ui-job.yaml pour recréer le Job.
 #kubectl ...
 
-# Attendre que le Job charge-ui soit terminé avec succès (commande fournie).
-kubectl wait --for=condition=complete job/charge-ui -n tp3-boutique --timeout=300s
+# Attendre que le Job charge-ui soit terminé avec succès.
+#kubectl ...
 
 # Sauvegarder les journaux complets du Job dans resultats/avec-hpa.txt.
 #kubectl ...
