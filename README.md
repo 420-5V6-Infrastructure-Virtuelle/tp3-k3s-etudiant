@@ -302,11 +302,14 @@ Complétez les emplacements des blocs **3.1 à 3.5** de `deployer.sh`. Les `roll
 #### 3.4. Vérifier le remplacement d’un Pod
 
 1. Affichez les Pods `ui` du namespace `tp3-boutique`.
-2. Supprimez un seul des Pods `ui`, en utilisant directement son nom et le namespace, sans variable.
-3. Attendez que le Pod de remplacement soit prêt avec le `rollout status` fourni.
-4. Vérifiez qu’il y a de nouveau deux Pods prêts et que les EndpointSlices reflètent leurs adresses IP, sans modifier le Service.
+2. Pour le test manuel, choisissez un seul Pod dans la liste et supprimez-le avec son nom et le namespace `tp3-boutique`.
+3. Dans le script, la saisie fournie vous demandera ce nom au moment de cette étape et le conservera dans la variable `pod_ui`. Complétez la commande de suppression en utilisant `"$pod_ui"` comme nom. Gardez les guillemets pour transmettre le nom saisi comme un seul argument.
+4. Attendez que le Pod de remplacement soit prêt avec le `rollout status` fourni.
+5. Vérifiez qu’il y a de nouveau deux Pods prêts et que les EndpointSlices reflètent leurs adresses IP, sans modifier le Service.
 
-Inscrivez ces commandes dans le bloc 3.4 de `deployer.sh`. **Avant de réexécuter ce bloc, actualisez le nom dans la commande de suppression** : le Pod remplacé porte un nouveau nom.
+Inscrivez les quatre commandes demandées dans le bloc **3.4** de `deployer.sh`. Conservez la saisie du nom et la vérification fournies. **À chaque exécution, choisissez un nom dans la liste affichée à cette étape** : ne conservez pas un ancien nom dans la commande de suppression. Si vous ne saisissez aucun nom, le script s’arrête sans supprimer de Pod.
+
+Il n’est pas nécessaire de supprimer le namespace pour rejouer le script. Conservez le Secret et le PVC pour garder les données de l’application. Comme indiqué pour les essais, retirez le HPA avant de rejouer `deployer.sh`.
 
 #### 3.5. Revenir à un réplica
 

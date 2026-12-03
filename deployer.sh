@@ -220,12 +220,26 @@ read -r -p "Comparez les deux Pods prêts et les EndpointSlices. Entrée pour co
 
 # TP 3.4 — Remplacer un seul Pod ui.
 # TODO : inscrire les 4 commandes demandées.
-# La commande d’attente est fournie; choisissez vous-même le Pod à supprimer.
+# La saisie du nom et la commande d’attente sont fournies; conservez-les.
 
 # Afficher les Pods ui du namespace tp3-boutique.
 #kubectl ...
 
-# Supprimer ce Pod en inscrivant directement son nom dans la commande.
+# Saisie fournie : choisir un nom dans la liste affichée juste au-dessus.
+# La variable pod_ui conserve ce nom uniquement pour cette exécution.
+read -r -p "Copiez le nom d’un seul Pod ui à supprimer, puis appuyez sur Entrée : " pod_ui
+if [ -z "$pod_ui" ]; then
+  printf 'Aucun nom saisi : arrêt sans supprimer de Pod.\n' >&2
+  exit 1
+fi
+# Vérification fournie : refuser une option ou le nom d’un autre composant.
+if [ "$pod_ui" = "${pod_ui#ui-}" ]; then
+  printf 'Choisissez un nom de Pod ui dans la liste affichée.\n' >&2
+  exit 1
+fi
+
+# Supprimer uniquement le Pod dont le nom est conservé dans "$pod_ui".
+# Garder les guillemets autour de la variable dans votre commande.
 #kubectl ...
 
 

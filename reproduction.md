@@ -60,3 +60,5 @@ Indiquez la partie concernée, les fichiers ou résultats manquants, le résulta
 Avant de le lancer, ouvrir le port-forward orders `18081:80` dans un autre terminal et préparer le ConfigMap `charge-ui-script` avec la clé `test.js`. Le script vérifie sa présence, retire le HPA pour préparer un essai avec un Pod fixe, puis applique le HPA avant le second essai. Les pauses permettent de préparer le suivi dans un autre terminal. Garder le port-forward ouvert jusqu’à la fin du script, puis l’arrêter avec Ctrl+C.
 
 Les journaux attendus sont `resultats/sans-hpa.txt` et `resultats/avec-hpa.txt`. `deployer.sh` reste limité aux points 1 à 3; ne pas le relancer pendant que le HPA pilote ui.
+
+Au point 3.4, le script demande le nom d’un Pod parmi ceux qu’il vient d’afficher. Choisissez un nom actuel à chaque passage; ne supprimez ni le namespace, ni le PVC, ni le Secret pour rejouer le script. Retirez le HPA avant le rejeu de `deployer.sh`.
