@@ -467,7 +467,7 @@ kubectl get hpa ui -n tp3-boutique
 
 **Retard : 10 % de pénalité par jour. Après cinq jours de retard, la note est de 0.**
 
-Chaque étudiant remet **`MATRICULE.zip`**, par exemple `1234567.zip`, en conservant les zéros initiaux. Placez les fichiers suivants directement à la racine du ZIP :
+Chaque étudiant dépose sur **LÉA** le fichier **`MATRICULE.zip`**, par exemple `1234567.zip`, en conservant les zéros initiaux. Placez les fichiers suivants directement à la racine du ZIP :
 
 ```text
 1234567.zip

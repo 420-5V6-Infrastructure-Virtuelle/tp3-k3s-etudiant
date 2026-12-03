@@ -1,6 +1,6 @@
 # TP3 - Instructions de reproduction
 
-**Remise : 14 décembre 2026 à 23 h 59 (heure de Montréal).**
+**Remise sur LÉA : 14 décembre 2026 à 23 h 59 (heure de Montréal).**
 
 **Retard : une pénalité de 10 % par jour de retard s’applique. Après cinq jours de retard, la note du TP est de 0.**
 
